@@ -29,7 +29,7 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 | Level | Best for | How it works | Time |
 |---|---|---|---|
 | 💨 **Killer 2.1 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing and knows the Roblox rules. | often under 1 s |
-| 🚀 **Killer 2.1 Sonic Supra** | strong answers, fast | Every free model answers at once, slow ones are skipped, the strongest mixer writes one expert answer and a second model checks it hard. About 14 requests (7%). | about 10–30 s |
+| 🚀 **Killer 2.1 Sonic Supra** | strong answers, fast | Every free model answers at once, disagreements are worked out, the strongest mixer writes one expert answer, it is checked hard (twice if anything was fixed) and the key facts are re-checked. About 16–20 requests (8–10%). | about 15–45 s |
 | ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
 | 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
 | ✦ **Killer 1.7 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | up to 2–5 min |
@@ -124,6 +124,12 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Stronger Sonic Supra (2.42):** Supra now uses more requests for better answers, and stays fast because every step has a short time limit.
+- Where the models' answers disagree, each point is worked out before the answer is written (skipped when they all agree).
+- More models are waited for: 5 good answers instead of 4, and models known to take up to 30 s are still asked.
+- The expert answer is checked hard, checked again by a third model if anything was fixed, and then a fact-checker re-checks the key facts, numbers and code (skipped for small talk, poems and stories).
+- About 15–45 s and about 16–20 requests (8–10% of the hourly free limit).
 
 **Sonic 2.1 Supra (2.41):** a new level next to Sonic, for strong answers fast, when using more requests is fine.
 - Every free model answers at once while a quick plan lists what a complete answer needs. Slow models are skipped.

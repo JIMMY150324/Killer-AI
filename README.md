@@ -124,6 +124,15 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**3D models and better 2D pictures (2.40):**
+- **3D models:** ask "make a 3D model of a red sports car" (or 做一个 3D 模型…, buat model 3D…), or pick **Create → 🧊 3D model**. The AI builds the model from 15–70 shapes (boxes, spheres, cylinders, cones, pyramids, rings, pills, ramps) with real colours, metal, gloss and glowing lights.
+- It appears in a real 3D viewer in the chat with soft lighting, shadows on the floor and slow spinning. Drag to turn it, scroll or pinch to zoom, double-click to reset, ⛶ for full screen.
+- **⬇ GLB** opens in 3D apps, game engines and 3D viewers; **⬇ OBJ** (with colours) opens almost everywhere; **📷 Picture** saves a big PNG.
+- **▶ Studio** builds the model from parts in the open Roblox Studio place, in front of the camera, as one model you can undo.
+- Say "make it blue" or "add wings" to change it, or 🎲 **New version** for another try. Every drawn picture has a **🧊 Make 3D** button.
+- 1 request (2 on Pro and higher, where the more detailed of the two models is kept).
+- **Better 2D pictures:** the drawing instructions now ask for real composition, one light source with shadows, a matching palette and real detail. Styles you name (pixel art, flat, line art, anime, cartoon, watercolour, isometric, logo) get their own rules. A very plain drawing gets one more try on another model, and the most detailed drawing is shown first.
+
 **A much cooler HTML page (2.39):** the page Killer makes from your pictures and videos (🧩 HTML page) is redesigned.
 - A full-screen opening: a small heading, a giant title whose words fly in and shimmer, your first picture glowing behind it, counters for pictures and videos, and a scroll hint.
 - A living background for each theme, which also moves away from your mouse: stars with shooting stars (night), warm dust (sunny), sparkles (pastel), bubbles (ocean), fireflies (forest), a glowing web (neon, new) and rising embers (sunset, new).

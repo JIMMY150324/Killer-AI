@@ -209,7 +209,7 @@ async function mediaTurn(q, opts, mk, myRun) {
   renderChat();
   const what = mk.prompt || (mk.edit ? `${mk.edit.prompt}. Change: ${q}` : q);
   const shape = mk.shape || (mk.edit && mk.kind === mk.edit.kind ? mk.edit.shape : shapeOf(mk.kind));
-  const n = { sonic: 1, flash: 1, pro: 2, astra: 3 }[level().id] || 2;
+  const n = { sonic: 1, flash: 1, pro: 2, supra: 3, astra: 3 }[level().id] || 2;
   if (mk.kind === 'vid') mk.style = 'drawn';   // videos are always drawn: a realistic one would need 4 pictures, 45 s apart
   let media;
   try {

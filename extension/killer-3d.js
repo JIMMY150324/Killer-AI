@@ -589,7 +589,7 @@ function m3dAsk(q) {
   return M3D_RE.some((re) => re.test(s)) ? { what: s } : null;
 }
 async function m3dMake(what, base, myRun) {
-  const lv = level().id, n = ['pro', 'astra', 'nomistake'].includes(lv) ? 2 : 1;
+  const lv = level().id, n = ['pro', 'supra', 'astra', 'nomistake'].includes(lv) ? 2 : 1;
   const team = drawTeam(n + 2), spares = team.slice(n);
   const one = async (first) => {
     for (let t = 0, m = first; m && t < 2; t++, m = spares.shift()) {

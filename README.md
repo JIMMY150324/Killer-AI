@@ -21,7 +21,7 @@ for a desktop and Start menu shortcut.
 
 To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
 
-## The five levels
+## The six levels
 
 Pick a level from the model name at the top left, the level chip in the chat box, the cards on the welcome screen,
 or **Settings → Killer model**. Each level has its own colour and icon, and each answer is signed with its level.
@@ -29,6 +29,7 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 | Level | Best for | How it works | Time |
 |---|---|---|---|
 | 💨 **Killer 2.1 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing and knows the Roblox rules. | often under 1 s |
+| 🚀 **Killer 2.1 Sonic Supra** | strong answers, fast | Every free model answers at once, slow ones are skipped, the strongest mixer writes one expert answer and a second model checks it hard. About 14 requests (7%). | about 10–30 s |
 | ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
 | 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
 | ✦ **Killer 1.7 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | up to 2–5 min |
@@ -123,6 +124,12 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Sonic 2.1 Supra (2.41):** a new level next to Sonic, for strong answers fast, when using more requests is fine.
+- Every free model answers at once while a quick plan lists what a complete answer needs. Slow models are skipped.
+- The strongest mixer writes one expert answer in Astra's style, and you can read it as it is written. Then a second model checks it hard for hidden mistakes.
+- About 10–30 s and about 14 requests (7% of the hourly free limit). Astra still goes further (deep thinking, settling every disagreement, fact re-checks), but takes 2–5 min.
+- Pick it as **Sonic Supra** in the level picker, the menu at the top left or the cards on the welcome screen.
 
 **3D models and better 2D pictures (2.40):**
 - **3D models:** ask "make a 3D model of a red sports car" (or 做一个 3D 模型…, buat model 3D…), or pick **Create → 🧊 3D model**. The AI builds the model from 15–70 shapes (boxes, spheres, cylinders, cones, pyramids, rings, pills, ramps) with real colours, metal, gloss and glowing lights.

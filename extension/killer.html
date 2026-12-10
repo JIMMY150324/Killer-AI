@@ -1119,9 +1119,16 @@
   body[data-level=nomistake]{--lv:#34e3a0}
   body.light[data-level=nomistake]{--lv:#0f9f6e}
   .lvcard.lv-nomistake .lvi{color:#34e3a0}
-  #levelSeg{grid-template-columns:repeat(4,1fr)}
-  #levelSeg .nmseg{grid-column:1/-1}
-  .lvcards{grid-template-columns:repeat(5,1fr);max-width:820px}
+  #levelSeg{grid-template-columns:repeat(3,1fr)}
+  .lvcards{grid-template-columns:repeat(3,1fr);max-width:720px}
+  .lv-supra{color:#ff8a3d}
+  .meta .by.killer.lv-supra{background:rgba(255,138,61,.13)}
+  .meta .by.killer.lv-supra i{color:#ff8a3d}
+  .lvseg button.on[data-level="supra"]{color:#ff8a3d}
+  body[data-level=supra]{--lv:#ff8a3d}
+  body.light[data-level=supra]{--lv:#d4580f}
+  body.linux[data-level=supra]{--lv:#ff8700}
+  .lvcard.lv-supra .lvi{color:#ff8a3d}
   @media (max-width:760px){.lvcards{grid-template-columns:repeat(3,1fr)}}
   .g-nomistake{--d1:2.6s;--d2:3.8s;--do:3.6s}
   .g-nomistake svg{animation:tg-nm 2.2s ease-in-out infinite}
@@ -1199,7 +1206,7 @@
       <summary><span data-i18n="settings">Settings</span></summary>
       <div class="inner">
         <div class="lbl soloonly" data-i18n="killerModel">Killer model</div>
-        <div class="seg soloonly lvseg" id="levelSeg"><button type="button" data-level="sonic">Sonic</button><button type="button" data-level="flash">Flash</button><button type="button" data-level="pro">Pro</button><button type="button" data-level="astra">Astra</button><button type="button" data-level="nomistake" class="nmseg">NoMistake</button></div>
+        <div class="seg soloonly lvseg" id="levelSeg"><button type="button" data-level="sonic">Sonic</button><button type="button" data-level="supra">Sonic Supra</button><button type="button" data-level="flash">Flash</button><button type="button" data-level="pro">Pro</button><button type="button" data-level="astra">Astra</button><button type="button" data-level="nomistake" class="nmseg">NoMistake</button></div>
         <div class="speednote soloonly" id="levelNote"></div>
         <div class="lbl soloonly" data-i18n="effortLevel">Effort (for this level)</div>
         <div class="seg soloonly effseg" id="effortSeg"><button type="button" data-effort="low" data-i18n="eff_low">Low</button><button type="button" data-effort="medium" data-i18n="eff_medium">Medium</button><button type="button" data-effort="high" data-i18n="eff_high">High</button><button type="button" data-effort="xhigh" data-i18n="eff_xhigh">Extra</button><button type="button" data-effort="max" data-i18n="eff_max">Max</button></div>

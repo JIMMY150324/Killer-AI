@@ -1180,6 +1180,7 @@ async function turn(q, opts = {}) {
   clearTimeout(headTimer); headTries = 0;
   const myRun = ++runId;
   if (solo() && !(opts.files && opts.files.length) && typeof mpageAsk === 'function' && mpageAsk(q)) return mpageTurn(q, opts, myRun);   // 2.35 one HTML page of your pictures and videos
+  if (solo() && !(opts.files && opts.files.length) && typeof m3dAsk === 'function') { const d3 = m3dAsk(q); if (d3) return m3dTurn(q, opts, d3, myRun); }   // 2.40 a 3D model
   if (solo() && !(opts.files && opts.files.length) && typeof petAsk === 'function') { const pd = petAsk(q); if (pd) return petTurn(q, opts, pd, myRun); }   // 2.34 the AI makes your pet
   if (solo() && !(opts.files && opts.files.length) && typeof mediaKind === 'function') { const mk = mediaKind(q); if (mk) return mediaTurn(q, opts, mk, myRun); }   // 2.24 pictures and videos
   fileTurn = !!saved.fileMode || codeMode() || isFileAsk(q);
@@ -2242,7 +2243,7 @@ function killerHtml(m, i) {
     const showAll = !solo() && m.all && m.all.length > 1;
     const retry = m.q ? `<button type="button" data-retry="${i}" title="${esc(tx('askAgainT'))}">↻ ${esc(tx('retry'))}</button>` : '';
     const files = [];
-    const body = m.mpage && typeof mpageHtml === 'function' ? mpageHtml(m, i) : m.media && typeof mediaHtml === 'function' ? mediaHtml(m, i) : m.ask ? askHtml(m, i) : m.sources && typeof webCite === 'function' ? webCite(md(m.final, files), m) : md(m.final, files);
+    const body = m.m3d && typeof m3dHtml === 'function' ? m3dHtml(m, i) : m.mpage && typeof mpageHtml === 'function' ? mpageHtml(m, i) : m.media && typeof mediaHtml === 'function' ? mediaHtml(m, i) : m.ask ? askHtml(m, i) : m.sources && typeof webCite === 'function' ? webCite(md(m.final, files), m) : md(m.final, files);
     m._files = files;
     const big = files.length > 1 || files.some((f) => f.named || f.code.split('\n').length >= 8);
     const strip = big ? `<div class="files">${files.map((f, k) => `<button type="button" class="file" data-pv="${k}" title="${canPreview(f) ? tx('preview') : tx('open')} ${esc(f.name)}"><span class="fi">${canPreview(f) ? '👁' : '📄'}</span><span class="fn">${esc(f.name)}</span><small>${tx('linesN', { n: f.code.split('\n').length })}</small></button>`).join('')}${files.length > 1 ? `<button type="button" class="file all" data-zip title="${esc(tx('downloadAllT'))}">${esc(tx('downloadAll'))}</button>` : ''}</div>` : '';

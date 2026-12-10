@@ -74,16 +74,41 @@ function firstThenGrace(ps, grace) {
   });
 }
 
+// 2.40: a style the request names gets its own rules
+function svgStyleHint(what) {
+  const t = String(what || '');
+  if (/pixel ?art|8.?bit|16.?bit|像素|piksel/i.test(t)) return 'Style: pixel art. Build everything from small square <rect> blocks on one grid, a limited palette of 8–16 colours, no gradients, no curves.';
+  if (/\bflat\b|minimal|扁平|简约/i.test(t)) return 'Style: flat design. Solid colours, clean geometric shapes, simple long shadows, no gradients.';
+  if (/line ?art|sketch|outline|coloring|colouring|线稿|素描|lakaran/i.test(t)) return 'Style: line art. Clean dark strokes of varying width on a light background, little or no fill.';
+  if (/anime|manga|chibi|动漫|二次元/i.test(t)) return 'Style: anime. Clean dark outlines, cel shading with one hard shadow tone and one highlight per colour, big expressive eyes.';
+  if (/cartoon|cute|kawaii|卡通|可爱|kartun|comel/i.test(t)) return 'Style: cartoon. Bold rounded shapes, dark outlines, bright colours, a friendly look.';
+  if (/watercolou?r|painting|painted|水彩|油画/i.test(t)) return 'Style: painted. Soft layered semi-transparent shapes (opacity 0.3–0.7) that overlap, gentle gradients, no hard outlines.';
+  if (/isometric|等距|2\.5d/i.test(t)) return 'Style: isometric. Draw objects as isometric blocks (30° angles) with a light top, a mid left side and a dark right side.';
+  if (/logo|icon|emblem|badge|图标|标志|ikon/i.test(t)) return 'Style: a clean logo or icon. Simple bold shapes, 2–4 colours, centred, readable when small.';
+  return '';
+}
 const svgPrompt = (what, shape, style, base) => {
-  const [w, h] = MEDIA_SHAPES[shape].pic;
-  return `You are a top vector illustrator. Draw this as one SVG picture: "${cap(what, 600)}"
-${style ? `Every picture of this set uses the same style and the same characters: ${cap(style, 300)}\n` : ''}Rules:
+  const [w, h] = MEDIA_SHAPES[shape].pic, hint = svgStyleHint(what);
+  return `You are an award-winning vector illustrator. Draw this as one SVG picture: "${cap(what, 600)}"
+${style ? `Every picture of this set uses the same style and the same characters: ${cap(style, 300)}\n` : ''}${hint ? hint + '\n' : ''}Before you draw, decide (without writing it down): the main subject and where it sits, where the light comes from, and a palette.
+Rules:
 - Reply with ONLY the SVG code, starting with <svg and ending with </svg>. No words before or after it.
 - Start with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">. Fill the whole canvas with a background (sky, room, landscape or gradient).
-- Make it rich and good-looking: a clear main subject, several layers, linear and radial gradients, soft shadows, highlights, details and pleasing colours.
+- Composition: the main subject big and clear (about half the picture), a little off-centre, with a foreground, a middle and a background for depth. Far things are smaller, paler and bluer.
+- Light: one light source. Every shape has a lit side (lighter tone or a highlight) and a shadow side; things on the ground cast a soft shadow (a dark semi-transparent ellipse).
+- Colour: a harmonious palette of 4–6 main colours, each with lighter and darker shades.${/flat|pixel/.test(hint) ? '' : ' Use <linearGradient> and <radialGradient> for skies, bodies and glows.'}
+- Detail: real details on the subject (eyes with a shine dot, windows, leaves, fur or texture from small repeated shapes) and smooth outlines drawn with <path> curves (C and Q), not only circles and boxes.
+- Soft glows or blur with <filter> and <feGaussianBlur> are allowed.
 - Shapes only: no <image>, no <script>, no <foreignObject>, no links, no web fonts. Text only if the request asks for words, then short, big and readable.
-- Keep it under about 6000 characters, and always finish with </svg>.${base ? `\n\nThis is the current picture. Change it as asked and keep everything else the same:\n${cap(base, 12000)}` : ''}`;
+- Keep it under about 9000 characters, and always finish with </svg>.${base ? `\n\nThis is the current picture. Change it as asked and keep everything else the same:\n${cap(base, 14000)}` : ''}`;
 };
+// 2.40: how rich a drawing is (more shapes, gradients and colours = more detail); the best one is shown first
+function svgScore(svg) {
+  const s = String(svg || ''), n = (re) => (s.match(re) || []).length;
+  const shapes = n(/<(?:path|circle|ellipse|rect|polygon|polyline|line)\b/gi), grads = n(/<(?:linear|radial)Gradient\b/gi);
+  const colours = new Set((s.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || []).map((c) => c.toLowerCase())).size;
+  return Math.min(shapes, 80) + 4 * Math.min(grads, 8) + 2 * Math.min(colours, 20) + (/<filter\b/i.test(s) ? 5 : 0) + (s.length > 2500 ? 5 : 0);
+}
 
 // a model's reply -> a safe SVG picture (shapes only), or null
 function cleanSvg(t, shape) {
@@ -106,15 +131,21 @@ function cleanSvg(t, shape) {
 }
 
 async function drawOne(first, what, shape, style, base, myRun, spares, signal) {
+  let weak = null;
   for (let t = 0, m = first; m && t < 2; t++, m = spares.shift()) {
     if (myRun !== runId || (signal && signal.aborted)) return null;
     try {
       const text = await Promise.race([askAI(m, svgPrompt(what, shape, style, base), { retry: true, label: 'drawing…', effort: 'low', signal }), tooSlow(75000)]);
       const svg = cleanSvg(text, shape);
-      if (svg) return { svg };
+      if (svg) {
+        const score = svgScore(svg);
+        // a very plain drawing gets one more try on another model, and the richer of the two is kept
+        if (score >= 30 || t === 1 || !spares.length) return weak && weak.score > score ? weak : { svg, score };
+        weak = { svg, score };
+      }
     } catch (e) { dbg(e); }
   }
-  return null;
+  return weak;
 }
 
 async function quickAsk(prompt, myRun, ms = 30000) {
@@ -191,6 +222,7 @@ async function mediaTurn(q, opts, mk, myRun) {
       stop.abort();   // a drawing still on its way is not needed any more
       if (myRun !== runId) throw new Error('stopped');
       if (!items.length) throw new Error(tx('mDrawFail'));
+      items.sort((x, y) => (y.score || 0) - (x.score || 0));   // the richest drawing first
       media = { kind: 'pic', style: 'drawn', shape, items, prompt: what };
     } else if (mk.kind === 'pic') {
       say('📷 Writing the picture description…');
@@ -336,6 +368,7 @@ function mediaHtml(m, i) {
       : `<div class="vbuild">${thumbs}<button type="button" class="vgo" data-mbuild="${i}">▶ ${esc(tx('mBuild'))}</button>${v && v.err ? `<small class="mhint">${esc(v.err)}</small>` : ''}</div>`}</div>`;
     acts = `${v && v.url ? `<button type="button" data-mvdl="${i}">⬇ ${esc(tx('mDownload'))} WebM</button>` : ''}<button type="button" data-mmore="${i}">🎲 ${esc(tx('mMoreVid'))}</button>`;
   }
+  if (pic && typeof m3dBtn === 'function') acts += m3dBtn(i);   // 2.40 picture -> 3D model
   if (typeof mpageBtn === 'function') acts += mpageBtn(i);
   if (!pic && md0.style === 'real') return `<div class="mediabox">${body}<div class="macts">${acts}</div>${capLine}<small class="mhint">${esc(tx('mRealVidNote'))}</small>${hint}</div>`;
   return `<div class="mediabox">${body}<div class="macts">${acts}</div>${capLine}${hint}</div>`;
@@ -381,16 +414,16 @@ document.addEventListener('loadedmetadata', (e) => { const v = e.target; if (v.t
 function renderCreate() {
   const b = $('crBtn');
   if (!b) return;
-  const c = ['pic', 'vid'].includes(saved.create) ? saved.create : 'off', st = saved.crStyle === 'real' ? 'real' : 'drawn', sh = saved.crShape || 'auto';
+  const c = ['pic', 'vid', 'm3d'].includes(saved.create) ? saved.create : 'off', st = saved.crStyle === 'real' ? 'real' : 'drawn', sh = saved.crShape || 'auto';
   b.classList.toggle('on', c !== 'off');
-  b.querySelector('.cri').textContent = c === 'vid' ? '🎬' : '🎨';
-  $('crLbl').textContent = c === 'pic' ? tx('crPic') : c === 'vid' ? tx('crVid') : tx('crChip');
+  b.querySelector('.cri').textContent = c === 'vid' ? '🎬' : c === 'm3d' ? '🧊' : '🎨';
+  $('crLbl').textContent = c === 'pic' ? tx('crPic') : c === 'vid' ? tx('crVid') : c === 'm3d' ? tx('crM3d') : tx('crChip');
   b.title = tx('crT');
   const row = (key, items, cur) => `<div class="crrow">${items.map(([v, n]) => `<button type="button" data-${key}="${v}" class="${v === cur ? 'cur' : ''}">${esc(n)}</button>`).join('')}</div>`;
-  $('crMenu').innerHTML = `<h6>${esc(tx('crMake'))}</h6>${row('crm', [['off', tx('crAuto')], ['pic', '🎨 ' + tx('crPic')], ['vid', '🎬 ' + tx('crVid')]], c)}<small class="crnote">${esc(c === 'off' ? tx('crAutoNote') : tx('crOnNote'))}</small>`
+  $('crMenu').innerHTML = `<h6>${esc(tx('crMake'))}</h6>${row('crm', [['off', tx('crAuto')], ['pic', '🎨 ' + tx('crPic')], ['vid', '🎬 ' + tx('crVid')], ['m3d', '🧊 ' + tx('crM3d')]], c)}<small class="crnote">${esc(c === 'off' ? tx('crAutoNote') : tx('crOnNote'))}</small>`
     + `<h6>${esc(tx('crStyle'))}</h6>${row('crs', [['drawn', '✏️ ' + tx('crDrawn')], ['real', '📷 ' + tx('crReal')]], st)}<small class="crnote">${esc(st === 'real' ? tx('crRealNote') + (c === 'vid' ? ' ' + tx('crVidDrawn') : '') : tx('crDrawnNote'))}</small>`
     + `<h6>${esc(tx('crShape'))}</h6>${row('crh', [['auto', tx('crAuto')], ['sq', tx('crSquare')], ['wide', tx('crWide')], ['tall', tx('crTall')]], sh)}`;
-  if (c !== 'off') $('q').placeholder = c === 'vid' ? tx('vidPh') : tx('picPh');
+  if (c !== 'off') $('q').placeholder = c === 'vid' ? tx('vidPh') : c === 'm3d' ? tx('m3dPh') : tx('picPh');
 }
 $('crBtn').onclick = () => { renderCreate(); $('crMenu').hidden = !$('crMenu').hidden; };
 $('crMenu').addEventListener('click', (e) => {

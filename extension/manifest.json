@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "StudioRelay",
+  "version": "2.39.0",
+  "description": "Killer: one free AI model (Sonic 2.1, Flash 2.0, Pro 2.0, Astra 1.7, NoMistake 1.1) for questions, web search, code, pictures, videos, files and Roblox Studio. No key, no sign-in.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "http://localhost:34880/*",
+    "https://ai-gateway.kilo.ai/*",
+    "https://text.pollinations.ai/*",
+    "https://image.pollinations.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Killer",
+    "default_icon": {
+      "16": "icons/killer-16.png",
+      "32": "icons/killer-32.png",
+      "48": "icons/killer-48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/killer-16.png",
+    "32": "icons/killer-32.png",
+    "48": "icons/killer-48.png",
+    "128": "icons/killer-128.png"
+  },
+  "sandbox": {
+    "pages": [
+      "preview.html"
+    ]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-forms allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob: data:; worker-src 'self' blob: data:; child-src 'self' blob: data:; connect-src https: wss: blob: data:"
+  },
+  "optional_host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}

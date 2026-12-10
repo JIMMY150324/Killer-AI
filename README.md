@@ -1,0 +1,398 @@
+# StudioRelay: Killer
+
+**Killer** is one free AI model for questions, code, files and Roblox Studio. No key, no sign-in, no payment.
+It runs as a browser extension, and with the StudioRelay bridge it can put its scripts straight into Roblox Studio.
+
+## Setup (once)
+
+1. **Extension** (Chrome, Edge, Brave, Opera): open `chrome://extensions` (or `edge://extensions`), turn on
+   **Developer mode**, click **Load unpacked** and pick the `extension` folder.
+2. Click the Killer icon in the browser toolbar, then **Open Killer**. That's all you need for questions, code and files.
+
+For Roblox Studio (optional):
+
+3. **Studio plugin**: double-click `Install Studio Plugin.bat`, then restart Roblox Studio.
+4. **Bridge**: double-click `Start Bridge.bat`. Keep its window open while you work.
+5. In Studio: **Plugins** tab → **StudioRelay** → **Connect**. If Studio asks to allow HTTP requests to `localhost`, click **Allow**.
+6. Click the Killer icon in the toolbar and type the **6-digit pair code** (shown in the bridge window and in the Studio plugin). You only pair once.
+
+As an app (optional): press **⧉ App** in Killer's top bar for a window of its own, or double-click `Install Killer App.bat`
+for a desktop and Start menu shortcut.
+
+To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
+
+## The five levels
+
+Pick a level from the model name at the top left, the level chip in the chat box, the cards on the welcome screen,
+or **Settings → Killer model**. Each level has its own colour and icon, and each answer is signed with its level.
+
+| Level | Best for | How it works | Time |
+|---|---|---|---|
+| 💨 **Killer 2.1 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing and knows the Roblox rules. | often under 1 s |
+| ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
+| 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
+| ✦ **Killer 1.7 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | up to 2–5 min |
+| 🛡 **Killer NoMistake 1.1** | fewest mistakes | Everything Astra does, checked twice, then two independent fact-checkers redo every fact, number and line of code. | about 3–8 min |
+
+Times depend on how busy the free servers are.
+
+**What's new in Sonic 2.0:**
+1. **Fewer wasted requests:** the head start (Sonic starting on your question while you pause typing) is kept when you
+   only add a question mark, full stop or spaces, or change capitals, so the answer is instant and costs 1 request
+   instead of 2. It never starts on a half-typed question (ending with a comma or words like "and", "the", "how"),
+   tries at most 3 times per question, and learns how you type: if its head starts are often thrown away, it waits a
+   little longer before starting one. A question that ends with "?" starts sooner.
+2. **Smarter backup:** a second model is only asked when the first is clearly slower than it usually is.
+3. **Quicker start in long chats:** long earlier answers are trimmed when they are sent along (code answers keep more).
+4. **Better Roblox answers:** for Roblox questions Sonic is reminded of the current Roblox rules (task.wait, where
+   scripts go, CFrame and constraints instead of old body movers, timers without needless RemoteEvents, and more).
+
+**What's new in Sonic 1.3:**
+1. **1 request (1%):** Sonic asks only the quickest model. Only if it hasn't started writing after 0.9 s (it normally
+   starts in 0.5–0.7 s) does it ask 1 more. So a normal Sonic answer uses 1 of the 200 free requests an hour.
+2. **Doesn't give up when a model is busy:** a model that is busy or out of free requests is replaced at once by the next one, through every free model, until one answers.
+3. **No length cap, nicer replies:** Sonic opens with the direct answer in bold, then adds only what helps: a short
+   explanation, a few bullet points, numbered steps, a small table for comparisons, or code. Most replies stay under
+   about 120 words, with no filler. The style is sent along with the question, so it costs no extra request or wait.
+4. **Learns which models are quickest:** Sonic remembers how fast each model starts writing and asks the quickest ones first next time.
+5. **Head start:** when you pause while typing, the quickest model already starts on your question. If you then press
+   Enter without changing it, the answer is already arriving, so the first word shows almost instantly. If you change the
+   question, that request is dropped (so a pause and a change costs one extra free request; at most one every 1.5 s).
+   Not used for files or Code mode.
+6. **First-word time:** each Sonic answer shows how long you waited for the first word, e.g. "first word 0.0s (head start)".
+   Without a head start the quickest free model usually needs about 0.5–0.7 s.
+
+The free services still have their own limits. If every free model is busy at once, Sonic says so; try again in a minute.
+
+**Fewer requests, same answers (2.16.1)** — every level skips work that wouldn't make the answer better:
+1. **Small talk gets a quick reply:** "hi", "thanks", "ok" and the like are answered with 1 request on every level
+   (tagged "quick reply"), because mixing or checking a greeting adds nothing. Real questions are never treated this way.
+2. **Answer memory:** ask the same question again in a new chat, at the same level and effort, within 6 hours, and the
+   saved answer is shown at once ("from memory, 0 requests"). Jokes, stories, ideas, news, time, weather and questions
+   that refer to earlier messages are always asked again. **↻ Retry** always asks again.
+3. **Pro skips its check when the models clearly agree** ("✓ models agreed"): only when there is no code or maths and
+   every answer gives the same names and numbers, especially in its opening sentence. Otherwise it checks as before.
+4. **Max skips the second check when the first found nothing to fix** ("nothing to fix").
+
+**What's new in Flash 1.3 and Pro 1.3:**
+1. **Read it while it's written:** the mixed answer appears word by word instead of all at once. In Pro, the draft stays
+   on screen (dimmed, marked DRAFT) while it is checked. Each answer shows when its first word appeared.
+2. **Nicer replies:** the mixer is told how the answer should look. Flash: a bold answer first, then a few short points
+   (about 150 words). Pro: a bold answer first, then well-organised details, steps, tables or code (about 250 words
+   unless more is needed).
+3. **Fewer requests:** Flash asks 3 models instead of 4 (4 requests, 2% of the hourly free limit); Pro asks 4 instead
+   of 5 (6 requests, 3%).
+
+**What's new in Astra 1.3:**
+1. **Finds disagreements:** after every model has answered, a fast model compares the answers and lists up to 6 points
+   where they disagree or where one is probably wrong (facts, numbers, steps, code).
+2. **Settles each point:** the mixer is told about those points and must work out the correct version of each one.
+3. **Checks those points hardest:** the double-check looks at the same points with extra care.
+4. **Draft you can read early:** the mixed draft appears word by word as it is written, and stays on screen (dimmed,
+   marked DRAFT) while it is double-checked. Then it is replaced by the checked answer.
+
+The answer tag shows what happened, for example "⚖ 2 disagreements settled · ✓ double-checked". If the answers all agree,
+or the comparison doesn't come back in time, Astra simply mixes and checks as before.
+
+**Effort (every level):** choose **Low**, **Medium**, **High**, **Extra** or **Max** on the start screen, in the level menu (click the
+level chip in the chat box or the model name at the top left), or in **Settings → Effort**. Each level remembers its own choice.
+- **Low:** the models don't do long thinking. Fastest. Default for Sonic and Flash.
+- **Medium:** the models think as much as they normally do. Default for Pro.
+- **High:** the models think longer and check their work (a thinking model can take 30–60 s on the free servers).
+  Default for Astra.
+- **Extra:** the deepest thinking setting the free models offer, plus Killer adds its own steps: on mixing levels it
+  compares the answers for disagreements, and a second model double-checks every answer (Sonic too). You can read the
+  draft while it is checked.
+- **Max:** everything in Extra, plus every free model answers and the answer is checked **twice**, by two different
+  models ("✓✓ checked twice"). Slowest, best answers. The chat box gets a slowly turning glow so you know it is on.
+
+  The free models' own thinking stops getting deeper at about High; Extra and Max are better mainly because of the
+  extra comparing and checking that Killer does. When you pick more effort than a level's default, Killer also waits longer for
+  the models.
+
+The chip in the chat box shows the level and its effort, and each answer shows the effort it used.
+
+**Free usage meter (2.15):** in the sidebar (under New chat) and next to the send button, a small bar and a % show how much of the free allowance is
+used (green → yellow → orange → red; 100% means the limit is reached). The free service's published limit is
+**200 requests an hour per internet connection**, shared by all free models. Killer counts every request it sends in
+the last 60 minutes against that limit, e.g. 46 of 200 = 23%. Click the meter for details: how many are used and
+left, when the oldest frees up, and when the service should be back if the limit is reached. Each answer also shows
+how many requests it used and their share of the hour ("· 6 requests (3%)").
+
+The service doesn't report what is left, so requests from other apps or devices on the same internet connection also
+count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
+Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
+limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**A much cooler HTML page (2.39):** the page Killer makes from your pictures and videos (🧩 HTML page) is redesigned.
+- A full-screen opening: a small heading, a giant title whose words fly in and shimmer, your first picture glowing behind it, counters for pictures and videos, and a scroll hint.
+- A living background for each theme, which also moves away from your mouse: stars with shooting stars (night), warm dust (sunny), sparkles (pastel), bubbles (ocean), fireflies (forest), a glowing web (neon, new) and rising embers (sunset, new).
+- Each picture or video opens like a curtain as you scroll, with a big outlined number. Pictures tilt toward the mouse with a light glare and move at their own speed while you scroll.
+- Video players with scene bars that fill up: pause, jump to a scene, full screen. They rest when you scroll away.
+- A gallery wall of everything at the end, a full-screen viewer (arrows, Esc, swipe on phones), dots on the side to jump between parts, a progress bar, a closing line and Back to top.
+- Still one file that works offline in any browser, with nothing loaded from the internet. It fits phones and stays calm when the computer asks for less motion. It still costs 1 request.
+
+**Sonic 2.1.10 removed (2.38):** Killer is back to 5 levels: Sonic 2.1, Flash 2.0, Pro 2.0, Astra 1.7 and NoMistake 1.1. If Sonic 2.1.10 was your level, Killer switches you to Sonic 2.1. Answers it already upgraded in your chats stay as they are. (The Sonic 2.1.10 notes below are kept as history.)
+
+**Astra 1.7 (2.37):** smarter answers.
+- Deeper thinking: the 3 strongest models answer with the deepest thinking (Heavy instead of High), and the mixer that writes the final answer thinks just as deep. The other models answer as before. (When you pick another thinking time yourself, that one is used for every model.)
+- A sharper final check: besides facts, maths, code and the plan, the checker now hunts for hidden mistakes: wrong assumptions, a skipped step, a missed edge case, a unit, sign or off-by-one slip, an outdated fact, or a claim stated too surely, and uses a clearly better method when there is one.
+- A light fact-check at the end: one fact-checker redoes the key facts, numbers and code of the final answer, and anything it finds is fixed (the how-line says "🛡 facts re-checked"). It is skipped for small talk, poems and stories, and when every model already agreed on the answer (unless it has code).
+- Usage: about 1–2 more requests than 1.5 (roughly 12–18 per answer), about the same time (up to 2–5 min).
+
+**Killer as an app (2.36):** Killer can run in a window of its own, like a desktop app: no tabs, no address bar, its own place on the taskbar. It is the same Killer as in Chrome, with the same chats, settings and limits.
+- Inside Killer press ⧉ App (top bar), or in the toolbar popup press "Open as app window". Opening it again brings the open window to the front, and it remembers its size and place.
+- Desktop and Start menu shortcut: double-click "Install Killer App.bat" (load the extension in Chrome first). It finds your Chrome and the Chrome profile that has StudioRelay, then adds a "Killer" shortcut with Killer's icon. Right-click it on the taskbar > Pin to taskbar to keep it there.
+- It uses the Chrome you already have: nothing is installed and nothing in Chrome is changed. To take the shortcuts away: run "Install Killer App.bat remove" from a command prompt, or just delete them.
+- If you load the extension from a different folder later, run "Install Killer App.bat" again (Chrome gives each folder its own id).
+
+**One HTML page of your pictures and videos (2.35):** Killer mixes everything you made in a chat into one web page.
+- Press 🧩 HTML page under any picture or video, or write it in the chat: "mix my pictures and videos into one HTML page", "make a webpage with my pictures and video", "把我的图片和视频做成网页", "gabungkan gambar dan video saya dalam halaman html".
+- One free model writes the words (1 request): a title, an intro, a heading and a caption for each picture and video, and picks a colour theme (night, sunny, pastel, ocean or forest). Killer builds the page: pictures and videos take turns down the page, each part fades in as you scroll, and it fits phones too.
+- Videos play inside the page: as scenes with play/pause and dots, or as the real video once you have made it with ▶ (it is put inside the file).
+- 👁 Preview shows it here; ⬇ Download HTML saves one file that opens in any browser on its own; 🎲 New design writes new words and a new theme (1 request).
+- Fixed: Save file, Download zip and Export chat could fail, because two parts of Killer had a save helper with the same name.
+
+**Make your own pet (2.34):** describe a pet and the AI draws it.
+- In the pet's card (⋯), type what you want under "Make a new pet" (for example "a purple dragon with a tiny crown") and press ✨ Make. Or write it in the chat: "make a pet: a sleepy panda", "change my pet into a robot owl", "做一个宠物：小熊猫", "buat pet kucing oren".
+- One free model draws it (1 request; a second model tries if the first drawing fails) and gives it a name. Your new pet then sits on the message box and does everything the others do: its eyes and mouth are added by Killer, so it blinks, follows your mouse, thinks, hops, sleeps and looks sad like the built-in pets.
+- The made pet stays as a 5th choice in the card next to the blob, cat, robot and ghost. Making another one replaces it.
+- Requests about pets (a pet store website, a pet simulator game, "what pet should I get?") go to the normal AI, not the pet maker.
+- Safe: the drawing is rebuilt from a short list of allowed shapes, and it is only ever shown as a picture, so it can never run anything or load anything from the internet.
+
+**Pet (2.33):** a small pet sits on the message box, in the colour of the current level.
+- It reacts to what Killer does: its eyes follow your mouse and look at your words while you type, it thinks (dots, and a glowing antenna for the robot) while Killer works, hops when an answer is ready, cheers "Even better now!" when Sonic 2.1.10 upgrades an answer, looks sad when something fails (not when you press Stop) and falls asleep after 1.5 minutes with nothing happening.
+- Click it to pet it (hearts, and a "Pets" count). The ⋯ button opens its card: give it a name, pick its kind (blob Blip, cat Miso, robot Bolt or ghost Boo) or hide it. Settings > Pet turns it back on.
+- Speaks in all 12 languages, works in the light and Linux themes, and keeps still when animations are turned off.
+- It uses no requests and sends nothing anywhere: its name, kind and count stay in this browser.
+
+**Flash 2.0 and Pro 2.0 (2.32):** fewer requests, same quality. Nothing is cut when the answers differ.
+- **No mixing when every answer agrees.** The models now write in the level's own format (Flash: short and bold-first; Pro: complete and easy to read). When all answers say the same thing (same opening, same numbers, same names, mostly the same words), the strongest model's answer is used as it is: 1 request less, and the answer is ready sooner ("models agreed"). Never for code or maths, which are always mixed and checked.
+- **Pro: no plan for short, simple questions** (up to about 12 words, with nothing to explain, compare, write, fix or work out). Questions that need a plan still get one, and a planned answer is always mixed, so the plan is never wasted.
+- When the answers differ, both levels work exactly as in 1.7: mixed, and checked.
+- Choosing more thinking time (Heavy or Max) turns these savings off, so every step runs.
+- Requests per answer: Flash 3 when the answers agree (was 4-5); Pro 4 for a simple question the models agree on (was 6-7), unchanged otherwise.
+
+**Sonic 2.1.10 (2.31):** a 6th level, Sonic's special version: an instant answer first, then the best answer.
+- You get Sonic 2.1's instant answer (first word in about 0.4-0.6 s, same head start), and Killer is free again at once.
+- Meanwhile, in the background, the 3 strongest free models answer with deep thinking. The strongest mixer combines their answers with the instant one (written like an Astra answer), and a different model checks the result.
+- The checked answer then replaces the instant one, usually within 30-90 s. The info line shows "upgrading with the strongest models…", then "upgraded by the strongest models (N s)". Memory and the chat history get the upgraded answer.
+- Asking something new, Stop or a new chat before that stops the upgrade (no more requests are used) and keeps the instant answer ("instant answer kept").
+- Small talk such as "hi" is not upgraded. About 6-7 requests (3% of the hourly limit) per answer, against 1 for Sonic 2.1, which stays as it is.
+- The level buttons are now 3 x 2: Sonic, Sonic 2.1.10, Flash / Pro, Astra, NoMistake.
+
+**NoMistake 1.1 (2.30):** fewer requests and faster, with every NoMistake check kept (same quality).
+- It gets the Astra 1.5 speed-ups: busy models are skipped at once (no 8-30 s waits and retries), models that usually need more than about 70 s are left out for a few questions, and slow extras get at most 20 s once the 2 strongest models are done and 3 good answers are in (before: up to 90 s).
+- When at least 3 answers open with the same numbers or names, the comparison step is skipped (never for code).
+- Unchanged: the plan, the mix, the check (and the second check when the first one fixed something), the two independent fact-checkers that redo every fact, number and line of code, the fix of anything they find, and the code checks.
+- Expected, worked out from real timings: about 4-5 fewer requests and 1-2 minutes less per answer. Not yet measured live.
+
+**Astra 1.5 (2.29):** fewer requests and faster, with the same models, the same plan, mixing and checks (same quality).
+- Found in a real 5-question test of Astra 1.4 (5/5 right, but about 4 min and 13-16 requests per question): most of the time went to waiting for models that were busy or very slow, not to the strong models.
+- What changed:
+  - **Busy models are skipped at once.** Astra used to wait 8-30 s and try again up to 3 times. A model that says "busy" now rests 1 minute; if it is busy again right after, it rests 10 minutes.
+  - **Very slow models are left out** when they usually need more than about 70 s. They are tried again a few questions later. The 2 strongest models are never left out.
+  - **No waiting for slow extras.** Astra always waits for the 2 strongest models. Once they are done and 3 good answers are in, it waits at most 15 s more for the others (before: up to 90 s).
+  - **No comparing when every answer says the same.** When at least 3 answers open with the same numbers or the same names, the comparison and the work on disagreements are skipped ("✓ all answers agreed"). Never for code: code is always compared.
+- The plan, the mix, the check against the plan, and the second check when the first one fixed something all stay the same.
+- Expected, worked out from the timings of the real test: about 10-11 requests per question instead of 13-16, and the answer phase about 40-50 s shorter. Not yet measured live: the free hourly limit was reached during testing.
+
+**Sonic 2.1 (2.28):** the first word comes sooner, with the same model and the same instructions (same quality).
+- Measured on the real free service: the quickest model needs about 0.56-0.61 s to send its first word, and every other free model takes 1-28 s. So Sonic keeps using the quickest model, and 0.4 s is reached by starting earlier, not by changing models.
+- What changed:
+  - **Head start sooner.** When a question looks finished ("?", "." or "!"), Sonic starts it 0.15 s after you stop typing (was 0.35 s). Other questions start after 0.3-1 s (was 0.45-1.3 s), still adjusted to how you type. Head starts can happen once a second (was every 1.5 s).
+  - **Request first, drawing second.** In a long chat, redrawing the screen held the request back by about 45 ms. The request now always goes out first (now 9-13 ms after Enter).
+  - **Connection kept ready** when you come back to the tab.
+- Real results, typing like a person and pressing Enter 0.2-0.45 s after the last key: first word **0.38-0.49 s** after Enter (Sonic 2.0: about 0.6 s). If you press Enter at the very moment you finish typing, there is no head start and it is about 0.6 s, which is the free model's own speed.
+- Cost: 1 request per answer, as before. A head start that you change afterwards is thrown away and costs 1 request. Sonic notices if this happens often and then waits a little longer.
+
+**Thinking time (2.27):** effort now has its own button in the message box, next to the level.
+- Click it to open a menu with five choices. Each shows its name, a line on what it does, and a ✓ on the current one:
+  - **Light** (was Low): fastest.
+  - **Standard** (was Medium).
+  - **Extended** (was High).
+  - **Heavy** (was Extra).
+  - **Max**.
+- The bars on the button show the setting at a glance.
+- The choice is still saved separately for each level.
+- Arrow keys move through the menu, Enter picks a choice, and Esc closes it.
+- The same names are used everywhere: the start screen, the sidebar and the info line under answers (e.g. "Extended thinking"), in all 12 languages.
+- Nothing changed in how each setting works.
+
+**Web search (2.26):** Killer can now look things up before it answers.
+- The new **🌐 Web** button next to Create has three settings:
+  - **Auto** (default): searches when a question needs fresh or exact facts (news, latest, who / when / where / how many...) or contains a link.
+  - **Always**: searches every question.
+  - **Off**: never searches.
+- Sources (free, no key, no sign-in):
+  - a free encyclopedia in the question's language (and in English). The best page is read in full.
+  - tech news, for programming and tech questions.
+  - a free page reader for links you paste (at most 2 links per message, and well under its free limit of 20 pages a minute).
+- The results go to every model. Answers cite them as [1], [2], which link to the page, and the sources are listed under the answer.
+- Cost: about 1-2 s more and no extra model requests.
+- Honest limits: this is not a full web search engine. General news, live prices, sports scores or weather may be missing. When the results do not cover something, Killer is told to say so.
+- Privacy: when Killer searches, the search words (or the link) are sent to those public sources. Nothing else is sent: no account, no cookies, no personal details.
+
+**NoMistake 1.0 (2.25):** a new level for answers that must be right. No training: it uses the same free models, with more checks.
+1. Every free model answers while a quick model plans what a perfect answer needs.
+2. Disagreements between the answers are found and worked out.
+3. The strongest mixer writes one answer, which is checked twice by two different models.
+4. New: two independent fact-checkers redo every fact, number, calculation and line of code and list anything WRONG or
+   MISSING. A third model checks each flag itself and fixes only real mistakes.
+5. Code also goes through the automatic code checks from UltraCode.
+It is told to say when it is unsure instead of guessing. The info line shows "facts re-checked, no mistakes found" or
+"N point(s) fixed". About 20-24 requests (10-12% of the hourly limit) and 3-8 minutes per answer.
+
+**Pictures and videos (2.24):** ask "draw a cat in space" or "make a video of a rocket launching", or use the 🎨 Create button.
+- Create button: Make = Auto (pictures or videos only when you ask for one) / Picture / Video; Style = Drawn / Realistic;
+  Shape = Auto / Square / Wide / Tall. Follow-ups such as "make it blue" change the last picture.
+- Drawn (default): the free text models draw a vector picture themselves. No logo and no outside name. The quickest
+  models draw with short thinking; the first good drawing appears (Pro waits up to 15 s for a second version).
+  Real test: about 40 s for a Pro picture, 2 requests. Honest note: drawings are simple, cartoon-like shapes.
+  Download as PNG (2x) or SVG.
+- Realistic (only when chosen): photo-like pictures from the free picture service, which puts its own small logo in a
+  corner (Killer does not remove it). The service allows one free picture every 45 seconds, so Killer makes one
+  picture at a time and counts down when it has to wait. If the service sends its "limit reached" picture anyway,
+  Killer does not show it. "Open full size" opens the picture in a new tab, where it can be saved.
+- Videos are always drawn: Killer plans 4 scenes (5 on Astra), draws them, and puts them together in the browser with
+  gentle zoom, pans, fades and a title, as a 10-14 s WebM video you can download. About 5-6 requests.
+- Buttons under each one: More like this / Another version, Make a video (from a picture).
+
+**Ask back and UltraCode (2.23):**
+- Ask back: when a request could mean very different things (for example "make a game"), Killer asks one
+  short question with answer buttons instead of guessing. Click an answer (or type your own) and it carries on.
+  It only asks when most models agree the request is unclear, never twice in a row, and costs nothing extra.
+  Turn it off in Settings -> Answers -> "Ask me when unclear".
+- UltraCode: click the Code button and choose UltraCode. Every level then plans the code, mixes the best
+  answers with the strongest mixer, checks it twice, and runs automatic code checks (unclosed brackets or
+  Lua blocks, missing "end", bad JSON, placeholders). If a check still finds a problem, one more fix pass runs.
+  The info line shows "code checks passed" or the number of warnings. About 4-5% of the hourly limit, 30-90 s.
+
+**Themes (2.22):** Settings → General → Theme has two themes:
+1. Default: the normal look (choose light or dark under "Light or dark").
+2. Linux: a terminal look. Monospace font, black screen with faint scanlines, terminal colours for each level
+   (Sonic cyan, Flash yellow, Pro blue, Astra magenta), square corners, your messages shown as
+   `you@killer:~$ …`, a `$` prompt in the message box, a braille spinner while Killer thinks and a block cursor
+   while it writes. Light or dark does not apply to it.
+The sidebar also has a quick "Linux theme" switch.
+
+**Flash 1.7 and Pro 1.7 (2.21):**
+- Flash 1.7: the 3 quickest models answer and the fastest one mixes them word by word, as before. When their
+  answers disagree, a quick check fixes the mixed answer (1 more request, a few seconds); when they agree it is
+  as fast as before. About 4–5 requests (2–3%).
+- Pro 1.7: while the 4 best models answer, a quick model plans what a complete answer needs (the same plan step
+  as Astra, run at the same time so it adds no waiting). The answer is mixed from the plan and then checked against
+  it. About 6–7 requests (3%).
+- Both write maths as plain symbols and use the stricter checker from Astra 1.4.
+
+**Astra 1.4 (2.20):** Astra now works like a careful expert, still using only free models:
+1. While the models answer, one quick model writes a plan: what you really need, what a complete answer must
+   include, and the likely mistakes and traps.
+2. Where the answers disagree, a strong model works out each disputed point (maths, code, facts) and gives a verdict.
+3. The answers are mixed into one expert-style answer that follows the verdicts and the plan.
+4. A strict checker reviews it for correctness, completeness and clarity against the plan, and a second model checks
+   again if the first one fixed anything.
+Tested on real models with 4 hard questions (a number theory count, a Roblox Luau bug, an age puzzle, a physics
+calculation): all 4 answers were correct and complete. A question took 2–8 minutes (usually 2–5) and 14–19 requests
+(7–10% of the hourly free limit). Max effort on Flash and Pro adds the same plan
+and verdict steps. Free models are not as strong as the best paid models, so Astra gets closer but cannot match
+them on every question.
+
+**Maths (2.20):** the models often write maths in LaTeX (`\frac{1}{x}`, `\( … \)`). Killer now shows it as plain
+symbols (1/x, ×, √, ², ≤, π), with each equation on its own centred line, and the writer and checker are told to use
+symbols in the first place.
+
+**Animations (2.19):** while Killer thinks, a glowing capsule shows a spinning core in the level's colour
+(Sonic leaves speed streaks, Flash crackles, Pro has a dashed orbit, Astra has a turning nebula), orbiting sparks,
+a brainwave meter and a light running round the capsule's edge. The thinking word changes like a code being
+cracked. Checking turns the ring green with a scan line, comparing turns it amber, mixing spins faster, and Extra or
+Max effort makes everything faster and brighter. Light also runs round the message box while Killer works, the
+send button fires a ring, a finished answer rises in part by part with a light passing over it, and changing level
+sends a wave of the new colour over the page. Turn off "Motion" in Settings to stop all of it.
+
+**No outside names (2.18.2):** Killer only ever shows its own name. The names of the free services and
+models it uses are encoded inside the code, are left out of error messages and the console, and when a model
+talks about who made it ("X built me", "my creators are X", "this model was developed by X") the answer says
+"Killer team" instead. Since 2.18.3 this works in every answer language too (for example Chinese,
+Japanese, Korean, Spanish, French, German, Russian, Vietnamese, Malay and Indonesian), including the local
+spellings of company names, and Killer is told to say it was made by Killer team in any language. Since 2.18.4 the maker is always written exactly "Killer team" (in every
+language) and the answer to "who made you?" is one short sentence. Normal answers about a company (for example a question about a graphics card
+maker) are not changed. The extension's site access in the browser still lists the two web addresses Killer
+talks to, because the free service refuses connections without that permission.
+
+**Settings and languages (2.18):** click **⚙** at the top right, **⚙ All settings** in the sidebar, or press
+**Ctrl + ,**. Everything is saved in this browser only.
+- **General:** interface language (Automatic, English, 中文, Bahasa Melayu, Bahasa Indonesia, Español, Português,
+  Français, Deutsch, 日本語, 한국어, Русский, Tiếng Việt), theme (Dark, Light or System), text size, send with
+  Enter or Ctrl + Enter, and animations on or off.
+- **Answers:** answer language (the same as your question, or always one of 24 languages), answer length (Auto,
+  Short or Detailed), custom instructions added to every question, and whether details (time, requests, effort)
+  show under answers.
+- **Speed & usage:** turn Sonic's head start and the answer memory on or off.
+- **Your data:** export all chats as one Markdown file, clear the answer memory, reset settings, or delete all chats.
+Since 2.18.1 everything on screen follows the interface language: menus, buttons, level and effort
+descriptions, thinking words, the details under answers, the usage panel, the Studio and plugin windows,
+tooltips and messages. Level names (Sonic, Flash, Pro, Astra) stay the same in every language.
+
+**New look (2.17):** a new icon (a slanted red K on a dark tile), a floating glass sidebar, a faint dot grid and the
+level's light behind the chat, bigger start screen with left-aligned level cards, a rounder composer with a round
+send button, ringed answer avatars, and a matching toolbar popup. Works in light theme and on narrow windows.
+
+**Look (2.14):** the start screen shows the chosen level's version, lets you pick the effort right there, and the
+page takes on the level's colour (background light, your messages, links, lists, quotes and tables).
+
+**Thinking animation:** while Killer works, the level's own icon moves (Astra's star turns and pulses, Flash's bolt
+flickers, Pro's gem sways, Sonic's dart darts), next to a shimmering word that changes every few seconds and follows
+what Killer is doing ("Thinking… Pondering… Comparing answers… Putting it together… Double-checking…"), plus a timer.
+
+**Code mode:** click **</> Code** next to the level chip. Every answer then becomes complete, working code: named
+files (with Save, Preview and Download all), no "rest of the code here" gaps, error handling and short comments, and
+1–3 lines on how to run it. If you attach code, you get the full updated files back. It works with every level and
+effort; Pro or Astra with Medium or High effort give the best code. Click **</> Code** again to turn it off.
+
+**Only Killer:** the page only ever shows Killer. If you ask who it is, it says it is Killer (with its level), made by
+Killer team. When an answer describes itself with another name, Killer rewrites that sentence. Code and normal
+facts are left alone.
+
+**Free limits:** Killer uses free AI servers that are shared by many people, so sometimes they are busy or reach
+their free limit. Killer then waits a moment, uses others, or tells you to try again in a few minutes.
+
+## Using Killer
+
+- **Chat history:** every chat is kept in the sidebar under **Chats**. Click one to go back to it, search with the box,
+  ✎ rename, 🗑 delete. **＋ New chat** starts a new one and keeps the old.
+- **Attach files:** click **📎**, or drop or paste text/code files onto the page (up to 6 files, 300 KB each).
+- **Edit:** hover over your question and click **✎ Edit** to change it and send it again. **Esc** cancels.
+- **Export:** **⬇ Export** (top right) downloads the chat as a Markdown file.
+- **Light theme:** Settings → Light theme.
+- **Keys:** **Enter** send, **Shift+Enter** new line, **Esc** stop, **Ctrl+Shift+O** new chat, **/** jump to the box.
+
+**Files (nothing runs by itself):** when you ask for code or files (a website, a script, a game…), Killer gives
+complete, named files. Each code block gets **⬇ Save** and **👁 Preview** buttons, and several files can be saved together
+with **Download all (.zip)**. Preview shows web pages (HTML/SVG/Markdown) in a locked sandbox that can't reach the
+extension or your data. Click **📄 Files** under the message box to always ask for files.
+
+## Plugins
+
+Open **Plugins** in the Killer sidebar and tick the ones you want.
+
+- **🎮 Roblox Studio:** answers come as Roblox Luau, with the place each script goes. Every `.lua` file gets a
+  **▶ Studio** button: check where it goes and its type (Script / LocalScript / ModuleScript), click **Send**, and the
+  script is written into the place open in Studio (bridge running, extension paired, plugin connected).
+  Nothing is sent until you click, and Ctrl+Z in Studio undoes it.
+- **⚡ Auto:** turn on Auto in the Roblox Studio plugin card and Killer does it by itself after every answer: scripts are
+  written into Studio, and code marked **Run in Studio** (building parts, terrain, folders) runs once in edit mode.
+  A log under the answer shows each step. If something fails, Killer fixes the code and tries again (2 tries at most).
+  **↻ Send again** and **🔧 Ask Killer to fix** do the same by hand.
+- **🎓 Teacher** and **🧑‍💻 Clean code:** change how Killer answers.
+- **＋ Add your own plugin:** a name, an icon, instructions added to every question, and optionally an app on this PC
+  (an `http://localhost` address) plus file types. Matching files then get a **▶ button** that POSTs
+  `{from, plugin, name, language, code}` as JSON to that address, only when you click it. Chrome asks for your OK the first time.
+
+## Security
+
+- The bridge only listens on `localhost`; nothing outside your PC can reach it.
+- Only a paired extension can send commands; web pages are refused.
+- The Studio plugin only works while you have clicked **Connect**, and only in edit mode.
+- Code that runs in Studio has plugin permissions. Read what it does if you're working on an important place, and keep backups.
+- Your chats and settings are saved only in this browser.

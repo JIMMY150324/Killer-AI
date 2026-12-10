@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+  body{width:320px;margin:0;background:#07080b;color:#eef0f5;font-size:13px;
+    background-image:radial-gradient(360px 180px at 50% -60px,rgba(255,46,77,.18),transparent 70%);background-repeat:no-repeat}
+  header{padding:14px 16px 6px;display:flex;align-items:center;gap:10px}
+  header img{border-radius:8px;box-shadow:0 6px 16px rgba(255,46,77,.3)}
+  header b{font-size:15px;letter-spacing:2.2px;font-weight:800}
+  header span{color:#8d93a0;font-size:12px}
+  main{padding:10px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  #killer{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:12px 14px;border:0;border-radius:16px;color:#fff;cursor:pointer;text-align:left;
+    background:linear-gradient(135deg,#ff6370 0%,#ff2e4d 52%,#c40f35 100%);box-shadow:0 12px 28px rgba(212,18,58,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:filter .15s,transform .1s}
+  #killer:hover{filter:brightness(1.07)}#killer:active{transform:scale(.99)}
+  #killer b{font-size:15px}#killer small{opacity:.85;font-size:12px}
+  .st{background:#101218;border:1px solid #1d2029;border-radius:14px;padding:8px 12px}
+  .st div{margin:4px 0}.d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#555}
+  .on{background:#3ecf6e;box-shadow:0 0 8px rgba(62,207,110,.6)}.off{background:#ff5468}
+  h3{margin:0 0 6px;font-size:10.5px;color:#6c7281;text-transform:uppercase;letter-spacing:.14em}
+  input[type=text]{background:#0b0c10;border:1px solid #292d38;color:#eef0f5;border-radius:10px;padding:8px 10px;font-size:13px;outline:none}
+  input[type=text]:focus{border-color:#ff2e4d}
+  #code{width:130px;letter-spacing:.2em;font-size:15px}
+  button{padding:8px 13px;border-radius:10px;border:1px solid #292d38;background:#161921;color:#eef0f5;cursor:pointer;font-size:13px}
+  button:hover{border-color:#3a3f4c}
+  button.pri{background:linear-gradient(135deg,#ff6370,#d4123a);border:0;color:#fff;font-weight:600}
+  .row{display:flex;gap:8px;align-items:center}
+  .msg{color:#f5c84b;font-size:12px;min-height:1em}
+  .sites{color:#8d93a0;font-size:12px;line-height:1.5}
+  .hide{display:none}
+  #killerApp{width:100%;margin-top:-4px}
+</style>
+</head>
+<body>
+<header><img src="icons/killer-32.png" width="26" height="26" alt=""><b>KILLER</b><span>· Roblox Studio</span></header>
+<main>
+  <button id="killer"><b>Open Killer</b><small>Sonic 2.1 · Flash · Pro · Astra · NoMistake</small></button>
+  <button id="killerApp" title="Killer in its own window: no tabs, own taskbar icon">⧉ Open as app window</button>
+  <section class="st">
+    <div><span id="dBridge" class="d"></span><span id="tBridge">Checking bridge…</span></div>
+    <div><span id="dStudio" class="d"></span><span id="tStudio">Roblox Studio</span></div>
+  </section>
+  <section id="pairBox" class="hide">
+    <h3>Pair</h3>
+    <div class="row"><input id="code" type="text" maxlength="6" placeholder="000000" inputmode="numeric"><button id="pair" class="pri">Pair</button></div>
+    <div class="sites" style="margin-top:6px">The 6-digit code is shown in the bridge window and in the StudioRelay plugin in Studio.</div>
+  </section>
+  <div id="msg" class="msg"></div>
+  <div class="row"><button id="unpair" class="hide">Unpair</button></div>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

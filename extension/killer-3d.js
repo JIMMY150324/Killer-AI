@@ -3,8 +3,8 @@
 // One request (two on Pro and higher, the richer model wins). The viewer is a small WebGL2 renderer of its own:
 // soft lighting, real shadows, metal and glow. Downloads: GLB (3D apps and game engines), OBJ, a picture; or build it in Studio.
 
-const M3D_SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'pyramid', 'torus', 'capsule', 'wedge'];
-const M3D_ALIAS = { cube: 'box', block: 'box', brick: 'box', cuboid: 'box', ball: 'sphere', globe: 'sphere', ellipsoid: 'sphere', cyl: 'cylinder', tube: 'cylinder', pipe: 'cylinder', disc: 'cylinder', disk: 'cylinder', ring: 'torus', donut: 'torus', doughnut: 'torus', pill: 'capsule', ramp: 'wedge', slope: 'wedge' };
+const M3D_SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'pyramid', 'torus', 'capsule', 'wedge', 'roundbox', 'roundcyl', 'tyre', 'hollow', 'dome'];   // 2.48: rounded and detailed parts
+const M3D_ALIAS = { cube: 'box', block: 'box', brick: 'box', cuboid: 'box', ball: 'sphere', globe: 'sphere', ellipsoid: 'sphere', cyl: 'cylinder', tube: 'hollow', pipe: 'hollow', rim: 'hollow', ringtube: 'hollow', disc: 'cylinder', disk: 'cylinder', rbox: 'roundbox', rounded_box: 'roundbox', roundedbox: 'roundbox', round_box: 'roundbox', rcyl: 'roundcyl', rounded_cylinder: 'roundcyl', roundedcylinder: 'roundcyl', round_cylinder: 'roundcyl', puck: 'roundcyl', button: 'roundcyl', tire: 'tyre', hemisphere: 'dome', half_sphere: 'dome', halfsphere: 'dome', ring: 'torus', donut: 'torus', doughnut: 'torus', pill: 'capsule', ramp: 'wedge', slope: 'wedge' };
 const M3D_NAMED = { red: '#d93b3b', green: '#3fa34d', blue: '#3a6fd8', yellow: '#f2c83b', orange: '#f08a2c', purple: '#8a4fd1', pink: '#f07fb2', brown: '#8b5a2b', black: '#1d1d22', white: '#f2f2f2', gray: '#8c9096', grey: '#8c9096', silver: '#c0c4ca', gold: '#d4a537', cyan: '#3cc8d8', teal: '#2a9d8f', navy: '#1f3366', beige: '#e3d3b1', tan: '#c8a77a' };
 const M3D = { gl: null, failed: false, views: new Set(), gpu: new Map(), state: new Map(), raf: 0, last: 0, io: null, bindT: 0 };
 let m3dForce = null;
@@ -22,14 +22,20 @@ const m3dPrompt = (what, base) => `You are a skilled 3D modeller. Build this as 
 Reply with ONLY JSON, no words and no code fences:
 {"name":"Short name","parts":[{"s":"box","p":[0,0.5,0],"d":[1,1,1],"r":[0,0,0],"c":"#4a90d9","m":0,"g":0.5,"e":0}]}
 Each part:
-- "s" shape: box, sphere, cylinder, cone, pyramid, torus, capsule or wedge.
+- "s" shape: box, roundbox, sphere, dome, cylinder, roundcyl, hollow, tyre, cone, pyramid, torus, capsule or wedge.
 - "p" centre [x,y,z]. Y is up and the model stands on the ground (its lowest point at y=0). It faces +z (the front looks at the viewer). 1 unit = 1 metre: use real sizes.
-- "d" size [x,y,z]. sphere: its three diameters. cylinder, cone, pyramid, capsule: [width, height, depth], standing upright along y (cone and pyramid point up). torus: [outer width, tube thickness, outer depth], lying flat like a ring on a table. wedge: a ramp, full height at the back (-z), sloping down to the front (+z).
+- "d" size [x,y,z]. sphere: its three diameters. dome: a half sphere, flat side down, [width, height, depth]. cylinder, roundcyl, hollow, tyre, cone, pyramid, capsule: [width, height, depth], standing upright along y (cone and pyramid point up).
+- roundbox: a box with rounded edges and corners; "b" roundness 0-1 (0.15 slightly soft, 0.5 very round). Use it for car bodies, phones, furniture, cushions, buttons, toys, heads.
+- roundcyl: a cylinder with rounded edges ("b" roundness 0-1): hubs, cans, knobs, pucks, wheel caps.
+- hollow: a tube with a hole through it along its height; "h" hole size 0-0.95 (inner width / outer width). Use it for wheel rims, pipes, cups, rings, barrels, tunnels.
+- tyre: a rubber tyre with rounded shoulders and tread blocks; "n" number of tread blocks (20-40). Like a cylinder it stands upright, so a car wheel is a tyre with "r":[0,0,90]. torus: [outer width, tube thickness, outer depth], lying flat like a ring on a table. wedge: a ramp, full height at the back (-z), sloping down to the front (+z).
 - "r" turn in degrees around x, y and z (leave it out when 0). Example: a car wheel is a cylinder with "r":[0,0,90]; a log lying front to back is a cylinder with "r":[90,0,0].
 - "c" colour "#rrggbb", "m" metal 0-1, "g" roughness 0-1 (0 glossy, 1 matte), "e" glow 0-1 (only lamps, screens, fire, glowing eyes).
 Rules:
-- 15 to 70 parts. Every part touches or overlaps another one: nothing floats unless it really flies.
+- 20 to 90 parts. Every part touches or overlaps another one: nothing floats unless it really flies.
 - Good proportions, real colours and real details: windows, wheels with hubs, eyes, handles, trims, lights, leaves, belts.
+- Prefer rounded parts for anything that is soft or moulded in real life (roundbox, roundcyl, dome, capsule); keep sharp boxes for buildings, planks and machines.
+- A detailed wheel = a dark "tyre" + a metal "hollow" rim just inside it (h about 0.6, a little narrower) + a "roundcyl" hub in the middle + 5 to 8 thin box spokes from the hub to the rim, all with the same "r".
 - Things that are mirror-symmetric (cars, animals, people, buildings) are exactly symmetric on x.
 - Short numbers (2 decimals).${base ? `\n\nThis is the current model. Change it as asked and keep everything else the same:\n${cap(base, 9000)}` : ''}`;
 
@@ -60,6 +66,10 @@ function m3dParse(text) {
       r: v3(q.r || q.rot || q.rotation, [0, 0, 0], -720, 720), c: m3dColour(q.c || q.color || q.colour),
       m: num(q.m ?? q.metal ?? q.metalness, 0, 0, 1), g: num(q.g ?? q.rough ?? q.roughness, 0.6, 0, 1), e: num(q.e ?? q.glow ?? q.emissive, 0, 0, 1),
     });
+    const pt = parts[parts.length - 1];   // 2.48: roundness, hole size and tread count
+    if (s === 'roundbox' || s === 'roundcyl') pt.b = num(q.b ?? q.round ?? q.roundness ?? q.bevel, s === 'roundbox' ? 0.25 : 0.35, 0.02, 1);
+    if (s === 'hollow') pt.h = num(q.h ?? q.hole ?? q.inner, 0.75, 0.05, 0.95);
+    if (s === 'tyre') pt.n = Math.round(num(q.n ?? q.tread ?? q.treads, 28, 0, 60));
   }
   if (parts.length < 3) return null;
   const name = String((j && !Array.isArray(j) && (j.name || j.title)) || '').replace(/[\u0000-\u001f*_`<>[\]#|\\"]/g, '').trim().slice(0, 40);
@@ -83,7 +93,7 @@ const m3dScore = (md) => Math.min(md.parts.length, 80) + 3 * Math.min(new Set(md
 // the current model, short, for "make it red"
 function m3dBase(md) {
   const r2 = (v) => v.map((x) => Math.round(x * 100) / 100);
-  return JSON.stringify({ name: md.name, parts: md.parts.map((p) => Object.assign({ s: p.s, p: r2(p.p), d: r2(p.d) }, p.r.some((x) => x) ? { r: r2(p.r) } : {}, { c: p.c }, p.m ? { m: p.m } : {}, { g: p.g }, p.e ? { e: p.e } : {})) });
+  return JSON.stringify({ name: md.name, parts: md.parts.map((p) => Object.assign({ s: p.s, p: r2(p.p), d: r2(p.d) }, p.r.some((x) => x) ? { r: r2(p.r) } : {}, p.b != null ? { b: p.b } : {}, p.h != null ? { h: p.h } : {}, p.n != null ? { n: p.n } : {}, { c: p.c }, p.m ? { m: p.m } : {}, { g: p.g }, p.e ? { e: p.e } : {})) });
 }
 
 // ---------- shapes -> triangles ----------
@@ -104,7 +114,7 @@ function m3dGrid(g, W, H, at) {   // a W x H grid of points from at(u, v) -> [po
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = b + y * (W + 1) + x, c = a + W + 1; g.i.push(a, c, a + 1, a + 1, c, c + 1); }
 }
 function gSphere(g) {
-  m3dGrid(g, 32, 20, (u, v) => { const th = v * Math.PI, ph = u * 2 * Math.PI, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; return [n.map((x) => x / 2), n]; });
+  m3dGrid(g, 40, 24, (u, v) => { const th = v * Math.PI, ph = u * 2 * Math.PI, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; return [n.map((x) => x / 2), n]; });
 }
 function gLathe(g, rb, rt, seg, off, flat) {   // cylinder, cone, pyramid: radius rb at the bottom, rt at the top, height 1
   const at = (k, r, y) => { const a = off + (k / seg) * 2 * Math.PI; return [r * Math.cos(a), y, r * Math.sin(a)]; };
@@ -135,7 +145,7 @@ function gWedge(g) {   // full height at the back (-z), sloping down to the fron
 const m3dTorusDims = (d) => { const a = Math.max(0.0005, Math.min(d[1] / 2, d[0] * 0.225, d[2] * 0.225)); return [a, d[0] / 2 - a, d[2] / 2 - a]; };
 function gTorus(g, d) {   // real size: a ring lying flat
   const [a, rx, rz] = m3dTorusDims(d);
-  m3dGrid(g, 48, 16, (u, v) => { const U = u * 2 * Math.PI, V = v * 2 * Math.PI, n = [Math.cos(V) * Math.cos(U), Math.sin(V), Math.cos(V) * Math.sin(U)]; return [[rx * Math.cos(U) + a * n[0], a * n[1], rz * Math.sin(U) + a * n[2]], n]; });
+  m3dGrid(g, 64, 20, (u, v) => { const U = u * 2 * Math.PI, V = v * 2 * Math.PI, n = [Math.cos(V) * Math.cos(U), Math.sin(V), Math.cos(V) * Math.sin(U)]; return [[rx * Math.cos(U) + a * n[0], a * n[1], rz * Math.sin(U) + a * n[2]], n]; });
 }
 function gCapsule(g, d) {   // real size: a pill standing up
   const r = (d[0] + d[2]) / 4, L = Math.max(0, d[1] / 2 - r), rows = [];
@@ -143,14 +153,75 @@ function gCapsule(g, d) {   // real size: a pill standing up
   for (let k = 10; k <= 20; k++) rows.push([(k / 20) * Math.PI, -L]);
   m3dGrid(g, 28, rows.length - 1, (u, v) => { const [th, off] = rows[Math.round(v * (rows.length - 1))], ph = u * 2 * Math.PI, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; return [[n[0] * r, n[1] * r + off, n[2] * r], n]; });
 }
+// 2.48 rounded and detailed parts, built at their real size
+function gRoundBox(g, d, b) {   // edges and corners rounded with one radius
+  const h = d.map((x) => x / 2), r = Math.max(0.0005, Math.min(...h) * Math.min(1, b)), inn = h.map((x) => Math.max(0, x - r));
+  const ax = (k) => { const t = []; const R = 6; for (let j = 0; j <= R; j++) t.push(-inn[k] - r * Math.cos((j / R) * Math.PI / 2)); if (inn[k] > 0) for (let j = 1; j < 4; j++) t.push(-inn[k] + (2 * inn[k] * j) / 4); for (let j = R; j >= 0; j--) t.push(inn[k] + r * Math.cos((j / R) * Math.PI / 2)); return t.filter((v, n, a) => n === 0 || Math.abs(v - a[n - 1]) > 1e-9); };
+  const T = [ax(0), ax(1), ax(2)];
+  const face = (k, sgn) => {   // the face whose normal is +-axis k
+    const u = (k + 1) % 3, v = (k + 2) % 3, U = T[u], V = T[v], b0 = g.p.length / 3;
+    for (const y of V) for (const x of U) {
+      const q = [0, 0, 0]; q[k] = sgn * h[k]; q[u] = x; q[v] = y;
+      const c = q.map((x2, n) => Math.max(-inn[n], Math.min(inn[n], x2))), dv = q.map((x2, n) => x2 - c[n]), l = Math.hypot(...dv);
+      const nrm = l > 1e-9 ? dv.map((x2) => x2 / l) : [0, 0, 0].map((x2, n) => (n === k ? sgn : 0));
+      g.p.push(...c.map((x2, n) => x2 + nrm[n] * r)); g.n.push(...nrm);
+    }
+    const W = U.length;
+    for (let j = 0; j < V.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = b0 + j * W + i, c = a + W; if (sgn > 0) g.i.push(a, a + 1, c, a + 1, c + 1, c); else g.i.push(a, c, a + 1, a + 1, c, c + 1); }
+  };
+  for (let k = 0; k < 3; k++) { face(k, 1); face(k, -1); }
+}
+function gRevolve(g, d, prof, seg, rad) {   // a profile of [radius offset (0 = outer edge), y, ny, nr, tread weight] turned around y; rad(a) can change the radius (tread)
+  const rx = d[0] / 2, rz = d[2] / 2, b0 = g.p.length / 3;
+  for (let k = 0; k <= seg; k++) {
+    const a = (k / seg) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a), m = rad ? rad(a) : 1;
+    for (const [off, y, ny, nr, w = 0] of prof) { const mm = 1 + (m - 1) * w, ex = Math.max(0, rx * mm + off), ez = Math.max(0, rz * mm + off); g.p.push(ex * ca, y, ez * sa); g.n.push(nr * ca, ny, nr * sa); }
+  }
+  const P = prof.length;
+  for (let k = 0; k < seg; k++) for (let j = 0; j < P - 1; j++) { const a = b0 + k * P + j, c = a + P; g.i.push(a, c, a + 1, a + 1, c, c + 1); }
+}
+function gRoundCyl(g, d, b, tread) {
+  const rr = Math.max(0.0005, Math.min(d[0] / 2, d[2] / 2, d[1] / 2) * Math.min(1, b)), hy = d[1] / 2, prof = [], R = 7, minR = Math.min(d[0], d[2]) / 2;
+  const inner = tread ? -minR * 0.36 : -minR;   // a tyre is a ring: the rim shows through its middle
+  prof.push([inner, -hy, -1, 0]);
+  for (let j = 0; j <= R; j++) { const t = -Math.PI / 2 + (j / R) * (Math.PI / 2); prof.push([-rr + rr * Math.cos(t), -hy + rr + rr * Math.sin(t), Math.sin(t), Math.cos(t), Math.cos(t) ** 4]); }
+  for (let j = 0; j <= R; j++) { const t = (j / R) * (Math.PI / 2); prof.push([-rr + rr * Math.cos(t), hy - rr + rr * Math.sin(t), Math.sin(t), Math.cos(t), Math.cos(t) ** 4]); }
+  prof.push([inner, hy, 1, 0]);
+  if (tread) prof.push([inner, hy, 0, -1], [inner, -hy, 0, -1]);   // the inside wall
+  let rad = null, seg = 48;
+  if (tread) {   // tread blocks: the middle of the tyre steps in and out
+    const n = tread, dep = 0.03;
+    seg = Math.max(64, n * 4);
+    rad = (a) => { const f = (a / (2 * Math.PI)) * n; return (f - Math.floor(f)) < 0.55 ? 1 : 1 - dep; };
+  }
+  gRevolve(g, d, prof, seg, rad);
+}
+function gHollow(g, d, h) {
+  const hy = d[1] / 2, ri = Math.min(0.95, Math.max(0.05, h));
+  const seg = 48, rx = d[0] / 2, rz = d[2] / 2;
+  const wall = (frac, y0, y1, nr) => { const b0 = g.p.length / 3; for (let k = 0; k <= seg; k++) { const a = (k / seg) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); for (const y of [y0, y1]) { g.p.push(rx * frac * ca, y, rz * frac * sa); g.n.push(nr * ca, 0, nr * sa); } } for (let k = 0; k < seg; k++) { const a = b0 + k * 2, c = a + 2; if (nr > 0) g.i.push(a, c, a + 1, a + 1, c, c + 1); else g.i.push(a, a + 1, c, a + 1, c + 1, c); } };
+  const cap = (y, ny) => { const b0 = g.p.length / 3; for (let k = 0; k <= seg; k++) { const a = (k / seg) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); g.p.push(rx * ca, y, rz * sa, rx * ri * ca, y, rz * ri * sa); g.n.push(0, ny, 0, 0, ny, 0); } for (let k = 0; k < seg; k++) { const a = b0 + k * 2, c = a + 2; if (ny > 0) g.i.push(a, a + 1, c, a + 1, c + 1, c); else g.i.push(a, c, a + 1, a + 1, c, c + 1); } };
+  wall(1, -hy, hy, 1); wall(ri, -hy, hy, -1); cap(hy, 1); cap(-hy, -1);
+}
+function gDome(g) {   // a half sphere, flat side down, in a 1 x 1 x 1 box
+  m3dGrid(g, 40, 12, (u, v) => { const th = v * (Math.PI / 2), ph = u * 2 * Math.PI; return [[0.5 * Math.sin(th) * Math.cos(ph), Math.cos(th) - 0.5, 0.5 * Math.sin(th) * Math.sin(ph)], [2 * Math.sin(th) * Math.cos(ph), Math.cos(th), 2 * Math.sin(th) * Math.sin(ph)]]; });
+  const b0 = g.p.length / 3; g.p.push(0, -0.5, 0); g.n.push(0, -1, 0);
+  for (let k = 0; k <= 40; k++) { const a = (k / 40) * 2 * Math.PI; g.p.push(0.5 * Math.cos(a), -0.5, 0.5 * Math.sin(a)); g.n.push(0, -1, 0); }
+  for (let k = 0; k < 40; k++) g.i.push(b0, b0 + 1 + k, b0 + 2 + k);
+}
 // one part -> triangles in the model's space
 function m3dPartGeo(p) {
   const g = { p: [], n: [], i: [] };
   let sc = p.d;
   if (p.s === 'box') gBox(g);
   else if (p.s === 'sphere') gSphere(g);
-  else if (p.s === 'cylinder') gLathe(g, 0.5, 0.5, 32, 0, false);
-  else if (p.s === 'cone') gLathe(g, 0.5, 0, 32, 0, false);
+  else if (p.s === 'cylinder') gLathe(g, 0.5, 0.5, 48, 0, false);
+  else if (p.s === 'cone') gLathe(g, 0.5, 0, 48, 0, false);
+  else if (p.s === 'dome') gDome(g);
+  else if (p.s === 'roundbox') { gRoundBox(g, p.d, p.b ?? 0.25); sc = [1, 1, 1]; }
+  else if (p.s === 'roundcyl') { gRoundCyl(g, p.d, p.b ?? 0.35, 0); sc = [1, 1, 1]; }
+  else if (p.s === 'tyre') { gRoundCyl(g, p.d, 0.45, p.n ?? 28); sc = [1, 1, 1]; }
+  else if (p.s === 'hollow') { gHollow(g, p.d, p.h ?? 0.75); sc = [1, 1, 1]; }
   else if (p.s === 'pyramid') gLathe(g, 0.5 * Math.SQRT2, 0, 4, Math.PI / 4, true);
   else if (p.s === 'wedge') gWedge(g);
   else if (p.s === 'torus') { gTorus(g, p.d); sc = [1, 1, 1]; }
@@ -501,7 +572,17 @@ function m3dLuau(md) {
   };
   for (const p of md.parts) {
     const R = m3dRot(p.r), d = p.d, at = (v) => apply(R, v).map((x, n) => x + p.p[n]);
-    if (p.s === 'box') add(p, 'Part', 'Block', d, p.p, R);
+    if (p.s === 'box' || p.s === 'roundbox') add(p, 'Part', 'Block', d, p.p, R);
+    else if (p.s === 'roundcyl' || p.s === 'tyre') add(p, 'Part', 'Cylinder', [d[1], d[0], d[2]], p.p, mul(R, RZ));
+    else if (p.s === 'dome') {   // 5 slices that get smaller towards the top
+      for (let k = 0; k < 5; k++) { const t = (k + 0.5) / 5, s2 = Math.sqrt(1 - t * t), y = -d[1] / 2 + (d[1] / 5) * (k + 0.5); add(p, 'Part', 'Cylinder', [d[1] / 5, d[0] * s2, d[2] * s2], at([0, y, 0]), mul(R, RZ)); }
+    } else if (p.s === 'hollow') {   // a ring of 16 blocks
+      const hh = p.h ?? 0.75, rx = d[0] / 2, rz = d[2] / 2;
+      for (let k = 0; k < 16; k++) {
+        const u = ((k + 0.5) / 16) * 2 * Math.PI, mr = (1 + hh) / 2, t = [-rx * Math.sin(u), 0, rz * Math.cos(u)], tl = Math.hypot(t[0], t[2]) || 1;
+        add(p, 'Part', 'Block', [(tl * mr * 2 * Math.PI) / 16 * 1.1, d[1], Math.max(0.02, ((rx + rz) / 2) * (1 - hh))], at([rx * mr * Math.cos(u), 0, rz * mr * Math.sin(u)]), mul(R, RY(Math.atan2(-t[2] / tl, t[0] / tl))));
+      }
+    }
     else if (p.s === 'wedge') add(p, 'WedgePart', null, d, p.p, mul(R, RY180));
     else if (p.s === 'sphere') { const u = Math.max(...d) - Math.min(...d) < Math.max(...d) * 0.05; add(p, 'Part', u ? 'Ball' : 'Block', u ? [d[0], d[0], d[0]] : d, p.p, R, u ? null : 'Sphere'); }
     else if (p.s === 'cylinder') add(p, 'Part', 'Cylinder', [d[1], d[0], d[2]], p.p, mul(R, RZ));

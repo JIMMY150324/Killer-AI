@@ -757,7 +757,7 @@ async function chooseBest(q, good, msg, myRun) {
   const byAgreement = (list) => list.slice().sort((a, b) => agree[good.indexOf(b)] - agree[good.indexOf(a)])[0];
   const sp = SPEEDS[saved.speed];
   const judges = judgeOrder(good).slice(0, Math.max(1, Math.min(sp.judges, good.length)));
-  msg.step = 'mix'; msg.phase = msg.status = `${good.length} answers in · ${judges.map((j) => j.name).join(', ')} ${judges.length === 1 ? 'is choosing the best' : sp.first ? 'choosing the best' : 'voting'}…`;
+  stepTo(msg, 'mix'); msg.phase = msg.status = `${good.length} answers in · ${judges.map((j) => j.name).join(', ')} ${judges.length === 1 ? 'is choosing the best' : sp.first ? 'choosing the best' : 'voting'}…`;
   liveStatus(msg);
   const votes = new Map();   // result -> number of votes
   const voters = [];
@@ -833,7 +833,7 @@ async function compareAnswers(q, good, msg, myRun) {
   const order = good.filter((r) => isApi(r.ai) && !r.ai.noJudge).sort((a, b) => a.ms - b.ms).map((r) => r.ai);
   for (const m of order.slice(0, 2)) {
     if (myRun !== runId) return null;
-    msg.step = 'compare'; msg.phase = msg.status = `⚖ ${killerName()} is comparing ${good.length} answers…`;
+    stepTo(msg, 'compare'); msg.phase = msg.status = `⚖ ${killerName()} is comparing ${good.length} answers…`;
     liveStatus(msg);
     try {
       const text = String(await Promise.race([askAI(m, comparePrompt(q, good, fileTurn ? 6000 : 2500), { retry: false, label: 'comparing…', effort: 'low' }), tooSlow(25000)]) || '');
@@ -924,7 +924,7 @@ async function settlePoints(q, good, pts, msg, myRun) {
   const order = good.filter((r) => isApi(r.ai) && !r.ai.noJudge).sort((x, y) => x.ms - y.ms).map((r) => r.ai);
   for (const m of order.slice(0, 2)) {
     if (myRun !== runId) return;
-    msg.step = 'settle'; msg.phase = msg.status = `⚖ ${killerName()} is comparing: working out ${pts.length} disputed point${pts.length > 1 ? 's' : ''}…`;
+    stepTo(msg, 'settle'); msg.phase = msg.status = `⚖ ${killerName()} is comparing: working out ${pts.length} disputed point${pts.length > 1 ? 's' : ''}…`;
     liveStatus(msg);
     try {
       const text = String(await Promise.race([askAI(m, settlePrompt(q, good, pts, fileTurn ? 5000 : 2500), { retry: false, label: 'comparing…' }), tooSlow((level().settleWait || 60) * 1000 * effScale())]) || '');
@@ -953,7 +953,7 @@ async function combineAll(q, good, msg, myRun, pts) {
   const mixers = L.fastMixer ? good.filter((r) => isApi(r.ai) && !r.ai.noJudge).sort((a, b) => a.ms - b.ms).map((r) => r.ai).concat(mixerOrder(good)).filter((a, i, all) => all.indexOf(a) === i) : mixerOrder(good);
   for (const m of mixers.slice(0, L.fastMixer ? 2 : 3)) {
     if (myRun !== runId) return null;
-    msg.step = 'mix'; msg.phase = msg.status = solo() ? `🧪 ${killerName()} is mixing ${good.length} answers into one…` : `🧪 ${m.name} is mixing ${good.length} answers into one…`;
+    stepTo(msg, 'mix'); msg.phase = msg.status = solo() ? `🧪 ${killerName()} is mixing ${good.length} answers into one…` : `🧪 ${m.name} is mixing ${good.length} answers into one…`;
     liveStatus(msg);
     setStatus(m.id, 'run', 'mixing…');
     try {
@@ -1025,7 +1025,7 @@ async function verifyFinal(q, res, good, msg, myRun, pre) {
   if (!pre && light && !factWorth(msg.q || q, res.text, msg)) return;
   const vs = pre ? pre.vs : pool.slice(0, light && !level().verifyTwo ? 1 : 2);   // 2.43 Supra: two fact-checkers
   if (!vs.length || myRun !== runId) return;
-  msg.step = 'facts'; msg.phase = msg.status = light ? `🛡 ${killerName()} is re-checking the key facts…` : `🛡 ${killerName()} is re-checking every fact…`;
+  stepTo(msg, 'facts'); msg.phase = msg.status = light ? `🛡 ${killerName()} is re-checking the key facts…` : `🛡 ${killerName()} is re-checking every fact…`;
   liveStatus(msg);
   const wait = (level().verifyWait || 120) * 1000 * effScale();   // 2.42 Supra: a short limit
   const runs = pre ? await pre.runs : await Promise.all(vs.map((m) => Promise.race([askAI(m, verifyPrompt(q, res.text), { retry: false, label: 'verifying…' }), tooSlow(wait)]).then((t) => String(t || '')).catch(() => null)));
@@ -1039,7 +1039,7 @@ async function verifyFinal(q, res, good, msg, myRun, pre) {
   }
   msg.verified = { n: ok.length, flags: Math.min(flags.length, 12), fixed: false };
   if (!flags.length) return;
-  msg.step = 'facts'; msg.phase = msg.status = `🛡 Fixing ${flags.length > 1 ? flags.length + ' points' : 'a point'} the fact-checkers found…`;
+  stepTo(msg, 'facts'); msg.phase = msg.status = `🛡 Fixing ${flags.length > 1 ? flags.length + ' points' : 'a point'} the fact-checkers found…`;
   liveStatus(msg);
   if (level().liveDraft) msg.stream = asKiller(res.text);
   const fixers = pool.filter((a) => !vs.includes(a)).concat(vs);
@@ -1078,7 +1078,7 @@ async function reviewAnswer(q, draft, mixer, good, msg, myRun, pts, skip = null,
   const wait = (fileTurn ? (quick ? 60 : 150) : (level().reviewWait || 75)) * 1000 * effScale();
   for (const m of order.slice(0, quick ? 1 : 2)) {
     if (myRun !== runId) return null;
-    msg.step = second ? 'check2' : 'check'; msg.phase = msg.status = solo() ? `✦ ${killerName()} is ${second ? 'checking the answer a second time' : 'checking the mixed answer'}…` : `✦ ${m.name} is checking the mixed answer…`;
+    stepTo(msg, second ? 'check2' : 'check'); msg.phase = msg.status = solo() ? `✦ ${killerName()} is ${second ? 'checking the answer a second time' : 'checking the mixed answer'}…` : `✦ ${m.name} is checking the mixed answer…`;
     liveStatus(msg);
     try {
       let text = await Promise.race([askAI(m, reviewPrompt(q, draft, pts), { retry: false, label: 'checking…' }), tooSlow(wait)]);
@@ -1327,7 +1327,7 @@ async function turn(q, opts = {}) {
   launch(sp.hedge && !fileTurn ? (hs && hs.text ? 1 : sp.hedge.first) : queue.length);   // already writing: no second request needed
   if (sp.race) await sleep(0);   // Sonic 2.1: the request leaves before the screen is redrawn (a long chat took ~45 ms)
   while (!finished && myRun === runId) {
-    msg.step = 'ask'; msg.phase = `${mix ? '🧪 Mixing' : 'Asking'} ${launched.length} ${mix ? 'models' : 'AIs'} · ${results.length}/${launched.length} replied`;
+    stepTo(msg, 'ask'); msg.phase = `${mix ? '🧪 Mixing' : 'Asking'} ${launched.length} ${mix ? 'models' : 'AIs'} · ${results.length}/${launched.length} replied`;
     liveStatus(msg);
     const now = Date.now(), x = fileTurn ? 3000 : 1000;
     if (mix) {
@@ -1379,7 +1379,7 @@ async function turn(q, opts = {}) {
     msg.final = a.q + (a.opts.length ? '\n' + a.opts.map((o) => '- ' + o).join('\n') : '');
     msg._doneAt = Date.now();
     msg.by = killerName();
-    msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0);
+    msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0); stepsDone(msg);
     liveMsg = null;
     saved.transcript = [...(saved.transcript || []), { q: msg.q, a: msg.final }].slice(-6);
     save();
@@ -1445,7 +1445,7 @@ async function turn(q, opts = {}) {
       msg.mixName = mixName;
       msg.mix = names;
       msg.how = `${names.join(' + ')} = ${mixName} · mixed by ${res.by.name}`;
-      msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0);
+      msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0); stepsDone(msg);
       msg.status = `${mixName}: ${names.join(' + ')} · ${msg.secs}s`;
       if (solo()) hideNames(msg);
       liveMsg = null;
@@ -1458,7 +1458,7 @@ async function turn(q, opts = {}) {
       studioAfter(msg);   // not awaited: Killer is free again while Studio works
       return;
     }
-    msg.step = 'mix'; msg.phase = 'Mixing failed, choosing the best answer instead…';
+    stepTo(msg, 'mix'); msg.phase = 'Mixing failed, choosing the best answer instead…';
     liveStatus(msg);
   }
   let pick;
@@ -1488,7 +1488,7 @@ async function turn(q, opts = {}) {
   msg.final = best.text; msg._doneAt = Date.now();
   msg.by = best.ai.name + (best.via ? ` (via ${shortModel(best.via)})` : '');
   msg.how = how;
-  msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0);
+  msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart + (msg.headStart ? 1 : 0); stepsDone(msg);
   msg.status = `Best answer: ${best.ai.name} (${how}) · ${msg.secs}s`;
   if (solo()) hideNames(msg);
   liveMsg = null;
@@ -2224,6 +2224,39 @@ function stepsFor(m) {
   s.push('answer');
   return s;
 }
+// 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
+const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 15, compare: 4, settle: 8, mix: 18, check: 12, check2: 8, facts: 6 }, astra: { ask: 30, compare: 5, settle: 12, mix: 30, check: 20, check2: 15, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 } };
+function stepTo(m, s) {
+  if (m.step === s) return;
+  const now = Date.now();
+  if (m.step) { m.stepMs = m.stepMs || {}; m.stepMs[m.step] = (m.stepMs[m.step] || 0) + now - (m._stepAt || now); }
+  else if (m.t0 && solo()) { m.stepMs = m.stepMs || {}; m.stepMs[s] = (m.stepMs[s] || 0) + Math.max(0, now - m.t0); }   // the time before the first step counts to it
+  m.step = s; m._stepAt = now;
+}
+function stepsDone(m) {
+  if (!m.step || m._stepsDone) return;
+  stepTo(m, 'answer'); m._stepsDone = true;
+  if (!solo() || m.memo || m.quick || !m.level || !m.stepMs) return;
+  const A = (saved.stepAvg = saved.stepAvg || {}), a = (A[m.level] = A[m.level] || { n: 0, s: {} }), k = a.n ? 0.3 : 1;
+  for (const id of stepsFor(m)) if (id !== 'answer') { const key = id === 'dual' ? 'mix' : id, v = (m.stepMs[key] || 0) / 1000; a.s[key] = Math.round(((1 - k) * (a.s[key] || 0) + k * v) * 10) / 10; }
+  a.n = Math.min(a.n + 1, 99);
+}
+const stepAvg = (lv, id) => { const a = (saved.stepAvg || {})[lv]; if (a && a.n) return a.s[id] || 0; return ((STEP_DEFAULT[lv] || {})[id] || 0) * (['check2', 'facts', 'settle'].includes(id) ? 0.6 : 1); };
+const fmtSecs = (sec) => sec < 60 ? tx('st_sec', { n: sec < 20 ? Math.max(1, Math.round(sec)) : Math.round(sec / 5) * 5 }) : tx('st_min', { n: (Math.round(sec / 30) / 2).toLocaleString(uiLang()) });
+function timeLeft(m, list, i) {
+  if (!solo() || !m.level) return '';
+  const key = (id) => (id === 'dual' ? 'mix' : id), cur = key(list[i]);
+  const spent = m.step ? (Date.now() - (m._stepAt || Date.now())) / 1000 : m.t0 ? (Date.now() - m.t0) / 1000 : 0;
+  let left = Math.max(list[i] === 'answer' ? 0 : 2, stepAvg(m.level, cur) - spent);
+  for (const id of list.slice(i + 1)) if (id !== 'answer') left += stepAvg(m.level, key(id));
+  return left < 3 ? tx('st_almost') : tx('st_left', { t: fmtSecs(left) });
+}
+function stepTimesHtml(m) {
+  if (!solo() || !m.stepMs || !m._stepsDone) return '';
+  const order = ['ask', 'compare', 'settle', 'mix', 'check', 'check2', 'facts'];
+  const parts = order.filter((id) => m.stepMs[id] >= 500).map((id) => `${tx('st_t_' + id)} ${fmtSecs(m.stepMs[id] / 1000)}`);
+  return parts.length > 1 ? `<span class="sttimes">⏱ ${esc(parts.join(' · '))}</span>` : '';
+}
 function stepsHtml(m) {
   const L = LEVELS[m.level] || level(), list = stepsFor(m);
   let cur = m.step || 'ask';
@@ -2239,8 +2272,9 @@ function stepsHtml(m) {
   const nx = list.slice(i + 1).find((id) => !(id === 'settle' && m.leadAgree));
   const dots = list.map((id, k) => `<i class="${k < i ? (seen.includes(id) ? 'done' : 'skip') : k === i ? 'cur' : ''}" title="${esc(label(id))}"></i>`).join('');
   const next = nx ? `<span class="tsnext"><b>${esc(tx('st_next'))}</b> ${esc(label(nx))}${maybe(nx) ? ` <em>(${esc(tx('st_ifNeeded'))})</em>` : ''}</span>` : '';
-  const sig = `${m.level}|${i}|${now}|${nx}`;
-  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span></div>`;
+  const left = timeLeft(m, list, i);
+  const sig = `${m.level}|${i}|${now}|${nx}|${!!left}`;
+  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span>${left ? `<span class="tsleft">⏳ ${esc(left)}</span>` : ''}</div>`;
 }
 
 // The thinking animation: the level's own icon moves, and the word changes every few seconds.
@@ -2310,7 +2344,7 @@ function liveStatus(m) {
       if ((od && od.textContent) !== (nd && nd.textContent)) { if (od) od.remove(); if (nd) old.querySelector('.t').before(nd); }
       row.remove();
       const os = el.querySelector(':scope > .tsteps'), ns = tmp.querySelector(':scope > .tsteps');
-      if (os && ns && os.dataset.sig === ns.dataset.sig) tmp.replaceChild(os, ns);
+      if (os && ns && os.dataset.sig === ns.dataset.sig) { const ol = os.querySelector('.tsleft'), nw = ns.querySelector('.tsleft'); if (ol && nw && ol.textContent !== nw.textContent) ol.textContent = nw.textContent; tmp.replaceChild(os, ns); }
       while (old.nextSibling) old.nextSibling.remove();
       el.append(...tmp.childNodes);
       return;
@@ -2340,7 +2374,7 @@ function killerHtml(m, i) {
     const strip = big ? `<div class="files">${files.map((f, k) => `<button type="button" class="file" data-pv="${k}" title="${canPreview(f) ? tx('preview') : tx('open')} ${esc(f.name)}"><span class="fi">${canPreview(f) ? '👁' : '📄'}</span><span class="fn">${esc(f.name)}</span><small>${tx('linesN', { n: f.code.split('\n').length })}</small></button>`).join('')}${files.length > 1 ? `<button type="button" class="file all" data-zip title="${esc(tx('downloadAllT'))}">${esc(tx('downloadAll'))}</button>` : ''}</div>` : '';
     const age = m._doneAt ? Date.now() - m._doneAt : 1e9;
     return `<div class="answrap${age < 1600 ? ' fresh' : ''}" data-m="${i}" style="--age:-${Math.min(age, 1600)}ms"><div class="ans">${body}</div>${typeof webSrcHtml === 'function' ? webSrcHtml(m) : ''}${strip}${studioLogHtml(m, i)}
-      <div class="meta">${by}<span class="how">${how}</span><span class="acts">${showAll ? `<button type="button" data-allbtn="${i}" title="Read every AI's own answer">☰ All ${m.all.length} answers</button>` : ''}<button type="button" data-copy="${i}" title="${esc(tx('copyAnswerT'))}">${esc(tx('copy'))}</button>${retry}</span></div>
+      <div class="meta">${by}<span class="how">${how}${stepTimesHtml(m)}</span><span class="acts">${showAll ? `<button type="button" data-allbtn="${i}" title="Read every AI's own answer">☰ All ${m.all.length} answers</button>` : ''}<button type="button" data-copy="${i}" title="${esc(tx('copyAnswerT'))}">${esc(tx('copy'))}</button>${retry}</span></div>
       ${showAll ? `<div class="allans" data-all="${i}" hidden></div>` : ''}</div>`;
   }
   if (m === liveMsg) return `<div class="prog" data-live="${i}">${progressHtml(m)}</div>`;

@@ -125,6 +125,13 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Time left, step times and more detailed 3D (2.48):**
+- **Time left:** the step track under the thinking animation shows about how long is left (for example "⏳ about 40 s left"). It starts from typical times for each level and then learns from how long your own answers take.
+- **Step times:** under a finished answer, a small line shows how long each step took, for example "⏱ Asking 18 s · Writing 22 s · Checking 15 s".
+- **New 3D parts:** rounded boxes (car bodies, phones, furniture, toys), rounded cylinders (hubs, cans, knobs), hollow tubes (wheel rims, pipes, cups), tyres with rounded shoulders and tread blocks, and domes (half spheres).
+- The 3D maker is now asked to use rounded parts for soft or moulded things and to build detailed wheels (tyre + rim + hub + spokes), with 20–90 parts. Round parts are smoother too.
+- All of it works in the GLB, OBJ and picture downloads. In Studio, rounded parts become normal parts, a hollow tube becomes a ring of 16 blocks, and a dome becomes 5 slices.
+
 **Astra 1.9: stronger answers (2.47):**
 - **Two expert drafts:** two of the strongest models each write a full answer with deep thinking at the same time. The checker compares them and keeps the best of both.
 - **Maths, logic and puzzles solved twice:** a third strong model solves the problem again from scratch without seeing the other answers. If its result differs from the draft's, the checker works the problem out step by step and keeps whichever is right. This catches the mistakes that every model copying the same idea would miss.

@@ -29,7 +29,7 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 | Level | Best for | How it works | Time |
 |---|---|---|---|
 | 💨 **Killer 2.1 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing and knows the Roblox rules. | often under 1 s |
-| 🚀 **Killer 2.1 Sonic Supra** | strongest answers, faster than Astra | Everything Astra does, plus two expert drafts written at the same time and compared by the checker, and two fact-checkers. About 20–24 requests (10–12%). | about 30–90 s |
+| 🚀 **Killer 2.1 Sonic Supra** | strong answers, about twice as fast as Astra | Three expert drafts written at the same time and compared, disagreements worked out, maths solved twice, a hard check and two fact-checkers. No extra-deep thinking. About 20–25 requests (10–12%). | about 15–45 s |
 | ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
 | 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
 | ✦ **Killer 1.9 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | usually 1–2 min (at most about 3) |
@@ -124,6 +124,13 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Sonic Supra: about twice as fast as Astra again, with three drafts (2.50):**
+- Supra had become as slow as Astra: it waited for the 3 strongest models while 2 of them thought extra deep, its writer thought extra deep, it waited 8 s for the plan and its fact-check ran after the hard check.
+- Now Supra skips the extra-deep thinking, waits for only the 2 strongest models, gives the plan 2.5 s, and runs the fact-check at the same time as the hard check. Every step has a short limit.
+- **Something Astra doesn't have:** three of the strongest models each write a full expert answer at the same time (Astra writes two). The checker compares all three and keeps the best.
+- Still has: the plan, disagreements worked out, maths solved twice, the hard check (twice if anything was fixed) and two fact-checkers.
+- About 15–45 s (Astra 1–3 min), about 20–25 requests (10–12%). Astra stays the deepest thinker for the hardest questions.
 
 **3D models: planned, drafted, checked and improved (2.49):**
 - **Plan first** (Pro and higher): a model writes down the real sizes and the 12–30 key parts a detailed model needs, which come in mirrored pairs and what makes it recognisable. Every draft follows it.

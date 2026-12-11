@@ -137,7 +137,7 @@ const isFileAsk = (q) => NAMED_FILE.test(q) || (MAKE_WORDS.test(q) && THING_WORD
 let fileTurn = false;
 const solo = () => true;   // Killer only: the free AIs behind it are never shown
 // Killer's levels. Every level mixes answers; higher levels mix more models and wait for slower, more careful ones.
-const KILLER_VER = '1.9';
+const KILLER_VER = '2.0';
 // Level icons: one style (24px grid, filled, two tones of the level colour via currentColor).
 const LV_ICONS = {
   // Sonic: a speed dart with motion lines
@@ -154,15 +154,15 @@ const LV_ICONS = {
 };
 const LEVELS = {
   sonic: { id: 'sonic', effort: 'low', icon: LV_ICONS.sonic, ver: '2.1', name: 'Killer 2.1 Sonic', short: 'Sonic', tag: 'Instant', speed: 'sonic', maxAsk: 12, race: true, extra: true, desc: 'Instant (2.1). Starts on your question while you pause typing and keeps that start when you only add a question mark, learns how you type so it wastes fewer requests, asks only the quickest model (1 request, about 1% of the hourly free limit), and knows the Roblox rules. Word by word, often under 1 s.' },
-  supra: { id: 'supra', effort: 'medium', icon: LV_ICONS.supra, look: 'sonic', head: 'Sonic Supra', ver: '2.1', name: 'Killer 2.1 Sonic Supra', short: 'Sonic Supra', tag: 'Strong + fast', speed: 'fast', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 4, grace: 3, mixWait: 18, maxLat: 25, mixCap: 40, plan: true, skipAgree: true, compare: true, settle: true, settleWait: 15, dualMix: true, drafts: 3, altWait: 8, blindSolve: true, sharpCheck: true, review: true, review2: true, reviewWait: 22, verify: 'light', verifyTwo: true, verifyWait: 18, fixWait: 20, earlyVerify: true, liveDraft: true, desc: 'Strong and fast (2.1 Supra). Built for speed, with Astra’s checks: a plan lists what a perfect answer needs, every free model answers (slow ones are not waited for), disagreements are worked out point by point, and three of the strongest models each write a full expert answer at the same time (Astra writes two); maths, logic and puzzles are also solved again from scratch. The checker compares all three, keeps the best and hunts for hidden mistakes (a second check if anything was fixed), while two fact-checkers re-check the key facts, numbers and code at the same time. No extra-deep thinking, so it is about twice as fast as Astra: about 15–45 s; about 10–12% of the hourly free limit (around 20–25 requests).' },
+  supra: { id: 'supra', effort: 'medium', icon: LV_ICONS.supra, look: 'sonic', head: 'Sonic Supra', ver: '2.1', name: 'Killer 2.1 Sonic Supra', short: 'Sonic Supra', tag: 'Strong + fast', speed: 'fast', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 4, grace: 3, mixWait: 18, maxLat: 25, mixCap: 40, plan: true, skipAgree: true, compare: true, settle: true, settleWait: 15, dualMix: true, drafts: 3, altWait: 8, blindSolve: true, sharpCheck: true, review: true, review2: true, reviewWait: 22, verify: 'light', verifyTwo: true, verifyWait: 18, fixWait: 20, earlyVerify: true, liveDraft: true, desc: 'Strong and fast (2.1 Supra). Built for speed, with Astra’s checks: a plan lists what a perfect answer needs, every free model answers (slow ones are not waited for), disagreements are worked out point by point, and three of the strongest models each write a full expert answer at the same time; maths, logic and puzzles are also solved again from scratch. The checker compares all three, keeps the best and hunts for hidden mistakes (a second check if anything was fixed), while two fact-checkers re-check the key facts, numbers and code at the same time. No extra-deep thinking, so it is about twice as fast as Astra: about 15–45 s; about 10–12% of the hourly free limit (around 20–25 requests).' },
   flash: { id: 'flash', effort: 'low', icon: LV_ICONS.flash, ver: '2.0', review: 'quick', reviewWait: 12, agreeSkip: true, name: 'Killer 2.0 Flash', short: 'Flash', tag: 'Fastest', speed: 'lite', maxAsk: 3, mixWait: 4, fastMixer: true, mixCap: 15, liveDraft: true, desc: 'Fast mix (2.0). The 3 quickest models answer, the fastest one mixes them, and the answer appears word by word: a bold answer first, then short points. When the models disagree, a quick check fixes the answer. About 4–10 s; about 2% of the hourly free limit.' },
   pro: { id: 'pro', effort: 'medium', icon: LV_ICONS.pro, ver: '2.0', plan: true, planSimple: true, agreeSkip: true, name: 'Killer 2.0 Pro', short: 'Pro', tag: 'Everyday', speed: 'fast', maxAsk: 4, review: 'quick', reviewWait: 20, liveDraft: true, desc: 'Everyday (2.0). The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into a full, well-organised answer you can read as it is written, then checked against the plan and fixed. About 12–35 s; about 3% of the hourly free limit.' },
-  astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '1.9', name: 'Killer 1.9 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, dualMix: true, altWait: 25, blindSolve: true, verifyTwo: true, deepTop: 3, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (1.9). Plans what a perfect answer needs, asks every free model (the 3 strongest think extra deep) and works out each point they disagree on. Two of the strongest models each write a full expert answer with deep thinking, and for maths, logic and puzzles a third solves the problem again from scratch without seeing the others. The checker compares them all, keeps the best and hunts for hidden mistakes (a second time if anything was fixed), while two fact-checkers re-check the key facts, numbers and code. You can read the draft while it is checked. Usually 1–2 min, at most about 3 min.' },
+  astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '2.0', name: 'Killer 2.0 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, dualMix: true, drafts: 3, alt3Wait: 20, altWait: 25, blindSolve: true, solveTwo: true, verifyTwo: true, verifyN: 3, review2Always: true, deepTop: 4, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (2.0). Plans what a perfect answer needs, asks every free model (the 4 strongest think extra deep) and works out each point they disagree on. Three of the strongest models each write a full expert answer with deep thinking, and for maths, logic and puzzles two more solve the problem again from scratch without seeing the others. The checker compares them all, keeps the best and hunts for hidden mistakes, then checks a second time on every real question, while three fact-checkers re-check the key facts, numbers and code. You can read the draft while it is checked. Usually 1.5–3 min, at most about 4 min; about 12–15% of the hourly free limit (around 24–30 requests).' },
   nomistake: { id: 'nomistake', effort: 'high', icon: LV_ICONS.nomistake, ver: '1.1', name: 'Killer NoMistake 1.1', short: 'NoMistake', tag: 'Fewest mistakes', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 3, grace: 20, mixWait: 80, maxLat: 70, skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, verify: true, liveDraft: true, desc: "Fewest mistakes (1.1). Every free model answers while a plan lists what a perfect answer needs; disagreements are worked out, the strongest mixer writes one answer, it is checked twice, then two independent fact-checkers redo every fact, number and line of code, and anything they find is fixed. Says so when it is unsure instead of guessing. Up to 3–8 min; about 10–12% of the hourly free limit." },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.pro;
 // one short line per level for the level menu (the full description is its tooltip)
-const LV_SHORT = { sonic: 'Instant 2.1. Under 1 s, smarter head start. Uses about 1%.', supra: 'Fast: three expert drafts compared, maths solved twice, two fact-checkers. 15–45 s, about 11%.', flash: 'Fastest mix, checked when unsure. Uses about 2%.', pro: 'Everyday. Planned, mixed live, checked. Uses about 3%.', astra: 'Strongest. Two expert drafts, maths solved twice, checked hard, facts re-checked. 1–2 min.', nomistake: "Fewest mistakes. Checked twice, then every fact re-checked. 3–8 min." };
+const LV_SHORT = { sonic: 'Instant 2.1. Under 1 s, smarter head start. Uses about 1%.', supra: 'Fast: three expert drafts compared, maths solved twice, two fact-checkers. 15–45 s, about 11%.', flash: 'Fastest mix, checked when unsure. Uses about 2%.', pro: 'Everyday. Planned, mixed live, checked. Uses about 3%.', astra: 'Strongest. Three deep expert drafts, maths solved 3 ways, checked twice, three fact-checkers. 1.5–3 min, about 13%.', nomistake: "Fewest mistakes. Checked twice, then every fact re-checked. 3–8 min." };
 const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };
 const killerName = () => (solo() ? level().name : 'Killer');
 
@@ -863,10 +863,11 @@ function mixerOrder(good) {
 let turnPlan = '', turnVerdicts = '', turnAlt = '', turnSolve = '';   // 2.47 turnSolve: Astra's from-scratch solution   // 2.43 turnAlt: Supra's second expert draft, for the checker
 // 2.47 Astra 1.9: questions with one right answer (maths, logic, puzzles, counting) are solved again from scratch
 const solveWorth = (q) => { q = String(q || ''); return !isSmallTalk(q) && q.length < 4000 && (/\d\s*[-+*/×÷^=<>%]\s*\(?\d|\b(?:solve|calculate|compute|evaluate|simplify|prove|derive|integral|derivative|equation|probability|how many|how much|what is the (?:value|sum|product|remainder)|puzzle|riddle|logic|minimum|maximum|optimal)\b|[计算求解证明概率多少几]|\b(?:kira|berapa|hitung)\b/i.test(q)); };
-const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If its final result differs from the draft's, do not just pick one: work the problem out yourself step by step and keep whichever is right. If they agree, use it as a check.)` : '');
-async function blindSolve(q, good) {
+const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If a final result differs from the draft's, do not just pick one or follow the majority: work the problem out yourself step by step and keep whichever is right. If they agree, use them as a check.)` : '');
+async function blindSolve(q, good, which = 0) {   // 2.51: which = 1 for a second, separate solver (Astra 2.0)
   const ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text));   // only models that just answered (so they work right now)
-  const m = (level().drafts >= 3 ? ok[3] : null) || ok[2] || ok[1];   // not one of the models already writing a draft
+  const from = level().drafts >= 3 ? 3 : 2, m = which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // not one of the models already writing a draft
+  if (which && !m) return null;
   if (!m) return null;
   try {
     const text = await Promise.race([askAI(m, `Solve this problem from scratch. Work carefully step by step, check every step and the final result (for example by substituting it back or counting again), and watch for trick wording.\n\n=== PROBLEM ===\n${cap(q, 6000)}${turnSuffix(false)}\n\nEnd with one line: FINAL: <the final answer>`, { retry: false, label: 'solving again…', effort: curEffort() === baseLevel().effort ? 'xhigh' : undefined }), tooSlow((level().mixCap || 60) * 1000 * effScale())]);
@@ -1012,7 +1013,7 @@ function verifyStart(q, res, good, msg) {
   const pool = strong.concat(helperModels([res.by]).filter((a) => !strong.includes(a)));
   const light = level().verify === 'light';
   if (light && !factWorth(msg.q || q, res.text, msg)) return null;
-  const vs = pool.slice(0, light && !level().verifyTwo ? 1 : 2);
+  const vs = pool.slice(0, level().verifyN || (light && !level().verifyTwo ? 1 : 2));   // 2.51 Astra 2.0: three fact-checkers
   if (!vs.length) return null;
   const wait = (level().verifyWait || 120) * 1000 * effScale();
   return { vs, runs: Promise.all(vs.map((m) => Promise.race([askAI(m, verifyPrompt(q, res.text), { retry: false, label: 'verifying…' }), tooSlow(wait)]).then((t) => String(t || '')).catch(() => null))) };
@@ -1023,7 +1024,7 @@ async function verifyFinal(q, res, good, msg, myRun, pre) {
   const pool = strong.concat(helperModels([res.by]).filter((a) => !strong.includes(a)));
   const light = level().verify === 'light';   // Astra 1.7: one fact-checker, skipped when there is nothing to check
   if (!pre && light && !factWorth(msg.q || q, res.text, msg)) return;
-  const vs = pre ? pre.vs : pool.slice(0, light && !level().verifyTwo ? 1 : 2);   // 2.43 Supra: two fact-checkers
+  const vs = pre ? pre.vs : pool.slice(0, level().verifyN || (light && !level().verifyTwo ? 1 : 2));   // 2.43 Supra: two fact-checkers
   if (!vs.length || myRun !== runId) return;
   stepTo(msg, 'facts'); msg.phase = msg.status = light ? `🛡 ${killerName()} is re-checking the key facts…` : `🛡 ${killerName()} is re-checking every fact…`;
   liveStatus(msg);
@@ -1407,16 +1408,19 @@ async function turn(q, opts = {}) {
       // 2.43 Supra: a second strong model writes its own full answer at the same time; the checker gets both
       const altP = solo() && level().dualMix && !fileTurn ? altMix(q, good, msg, myRun, pts) : null;
       const alt3P = solo() && level().drafts >= 3 && !fileTurn ? altMix(q, good, msg, myRun, pts, 2) : null;   // 2.50 Supra: a third expert draft
-      const solveP = solo() && level().blindSolve && !fileTurn && solveWorth(msg.q || q) ? blindSolve(msg.q || q, good) : null;   // the question itself, without the web results   // 2.47 Astra 1.9
+      const solveP = solo() && level().blindSolve && !fileTurn && solveWorth(msg.q || q) ? blindSolve(msg.q || q, good) : null;
+      const solve2P = solveP && level().solveTwo ? blindSolve(msg.q || q, good, 1) : null;   // 2.51 Astra 2.0: two separate solvers   // the question itself, without the web results   // 2.47 Astra 1.9
       res = await combineAll(q, good, msg, myRun, pts);
       if (solveP && res) {
         const sv = await Promise.race([solveP, sleep((level().altWait || 15) * 1000 * effScale())]);
         if (sv && myRun === runId) { turnSolve = cap(sv.text, 6000); msg.solved = true; }
+        const sv2 = solve2P ? await Promise.race([solve2P, sleep(3000 * effScale())]) : null;
+        if (sv2 && sv2.by !== (sv && sv.by) && myRun === runId) { turnSolve = (turnSolve ? turnSolve + '\n\n=== ANOTHER SEPARATE SOLUTION (a different model, also from scratch) ===\n' : '') + cap(sv2.text, 5000); msg.solved = true; }
       }
       if (altP && res) {
         const alt = await Promise.race([altP, sleep((level().altWait || 15) * 1000 * effScale())]);
         if (alt && alt.by !== res.by && !sameText(alt.text, res.text)) { turnAlt = cap(alt.text, 9000); msg.dual = true; }
-        const a3 = alt3P ? await Promise.race([alt3P, sleep(2000)]) : null;   // already written by now, or it is too slow to wait for
+        const a3 = alt3P ? await Promise.race([alt3P, sleep((level().alt3Wait || 2) * 1000 * effScale())]) : null;   // already written by now, or it is too slow to wait for
         if (a3 && a3.by !== res.by && !sameText(a3.text, res.text) && !(alt && sameText(a3.text, alt.text))) { turnAlt = (turnAlt ? turnAlt + '\n\n=== A THIRD DRAFT (written separately by a third strong model) ===\n' : '') + cap(a3.text, 7000); msg.dual = true; msg.drafts = turnAlt.includes('A THIRD DRAFT') ? 3 : 2; }
       }
     }
@@ -1428,7 +1432,8 @@ async function turn(q, opts = {}) {
       const chk = await reviewAnswer(q, res.text, res.by, good, msg, myRun, pts);
       if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
       if (chk) { res.text = chk.text; msg.checked = level().review === 'quick' ? 'quick' : 'full'; }
-      if (chk && level().review2 && myRun === runId && !(msg.noFix = sameText(draft0, chk.text))) {   // Max: a different model checks the checked answer again (not needed when the 1st check changed nothing)
+      const forced2 = level().review2Always && (solveWorth(msg.q || q) || factWorth(msg.q || q, res.text, msg));   // 2.51 Astra 2.0: a second check on every real question
+      if (chk && level().review2 && myRun === runId && (!(msg.noFix = sameText(draft0, chk.text)) || forced2)) {   // Max: a different model checks the checked answer again (not needed when the 1st check changed nothing)
         if (level().liveDraft) msg.stream = asKiller(res.text);
         const chk2 = await reviewAnswer(q, res.text, chk.by, good, msg, myRun, pts, res.by, true);
         if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
@@ -2229,7 +2234,7 @@ function stepsFor(m) {
   return s;
 }
 // 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
-const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 30, compare: 5, settle: 12, mix: 30, check: 20, check2: 15, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
+const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 35, compare: 5, settle: 12, mix: 35, check: 22, check2: 20, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
 function stepTo(m, s) {
   if (m.step === s) return;
   const now = Date.now();

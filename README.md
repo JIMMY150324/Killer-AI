@@ -32,7 +32,7 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 | 🚀 **Killer 2.1 Sonic Supra** | strongest answers, faster than Astra | Everything Astra does, plus two expert drafts written at the same time and compared by the checker, and two fact-checkers. About 20–24 requests (10–12%). | about 30–90 s |
 | ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
 | 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
-| ✦ **Killer 1.7 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | up to 2–5 min |
+| ✦ **Killer 1.8 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | usually 1–2 min (at most about 3) |
 | 🛡 **Killer NoMistake 1.1** | fewest mistakes | Everything Astra does, checked twice, then two independent fact-checkers redo every fact, number and line of code. | about 3–8 min |
 
 Times depend on how busy the free servers are.
@@ -125,6 +125,11 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Astra 1.8: about twice as fast, same quality (2.45):**
+- Astra keeps every step of 1.7: the plan, every free model (the 3 strongest think extra deep), each disagreement worked out, a deep-thinking expert answer, the hard check (twice if anything was fixed) and the fact re-check.
+- **Faster:** the fact-checker now starts at the same time as the hard check instead of after it, and its findings are applied to the checked answer. Very slow models are no longer waited for so long (the 3 strongest are always waited for), and each step has a shorter time limit.
+- Usually 1–2 min, at most about 3 min (1.7: up to 2–5 min). About the same number of requests (roughly 12–19).
+
 **Frank mode (2.44):** turn on **Frank mode 🗣** in the sidebar settings for straight, complete answers on any normal topic: health, law, money, relationships, history, mature or dark subjects and dark fiction.
 - No lectures, no "consult a professional" padding, and no refusing a normal question just because it sounds edgy. A warning appears only when there is a real risk you probably don't know about, in one short sentence.
 - Anything that would help hurt people (weapons, attacks, abuse, breaking into systems that aren't yours) is still declined in one sentence, and the rest of the question is answered. The free models keep their own limits.
@@ -133,7 +138,7 @@ limit) and answers with its backup model; it checks now and then whether the lim
 **Sonic Supra: everything Astra does, and more (2.43):**
 - Supra now has every step Astra has: a full plan, the 2 strongest models think extra deep, disagreements worked out, a deep-thinking mixer, a hard check (twice if anything was fixed) and a fact re-check.
 - **On top of Astra:** two of the strongest models each write a full expert answer at the same time. The checker compares the two drafts point by point and keeps the best of both. Then **two** fact-checkers (Astra uses one) re-check the key facts, numbers and code. Small talk, poems and stories skip this.
-- Still faster than Astra, because every step has a short time limit and very slow models are not waited for: about 30–90 s (Astra 2–5 min).
+- Still faster than Astra, because every step has a short time limit and very slow models are not waited for: about 30–90 s (Astra 1–3 min).
 - About 20–24 requests (10–12% of the hourly free limit).
 
 **Stronger Sonic Supra (2.42):** Supra now uses more requests for better answers, and stays fast because every step has a short time limit.

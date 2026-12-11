@@ -32,7 +32,7 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 | 🚀 **Killer 2.1 Sonic Supra** | strongest answers, faster than Astra | Everything Astra does, plus two expert drafts written at the same time and compared by the checker, and two fact-checkers. About 20–24 requests (10–12%). | about 30–90 s |
 | ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
 | 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
-| ✦ **Killer 1.8 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | usually 1–2 min (at most about 3) |
+| ✦ **Killer 1.9 Astra** | hard questions | Plans, asks every model (the 3 strongest think extra deep), settles each disagreement, writes one expert answer with deep thinking, checks it hard for hidden mistakes, then re-checks the key facts. 12–18 requests. | usually 1–2 min (at most about 3) |
 | 🛡 **Killer NoMistake 1.1** | fewest mistakes | Everything Astra does, checked twice, then two independent fact-checkers redo every fact, number and line of code. | about 3–8 min |
 
 Times depend on how busy the free servers are.
@@ -124,6 +124,13 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Astra 1.9: stronger answers (2.47):**
+- **Two expert drafts:** two of the strongest models each write a full answer with deep thinking at the same time. The checker compares them and keeps the best of both.
+- **Maths, logic and puzzles solved twice:** a third strong model solves the problem again from scratch without seeing the other answers. If its result differs from the draft's, the checker works the problem out step by step and keeps whichever is right. This catches the mistakes that every model copying the same idea would miss.
+- **Two fact-checkers** (1.8 had one) re-check the key facts, numbers and code while the answer is being checked.
+- Same time as 1.8 (usually 1–2 min, at most about 3), because the extra work runs alongside the other steps. About 20–23 requests (10–12%).
+- Sonic Supra also solves maths, logic and puzzles twice now. Its label is now "Strong + fast": it runs Astra's steps with shorter time limits, while Astra waits longer and thinks deeper.
 
 **See what Killer is doing, and what comes next (2.46):** under the thinking animation, a step track now shows:
 - **Now:** the step Killer is on, with live detail (for example "Planning + asking the models · 5/8 answered" or "Settling disagreements · 2").

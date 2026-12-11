@@ -137,7 +137,7 @@ const isFileAsk = (q) => NAMED_FILE.test(q) || (MAKE_WORDS.test(q) && THING_WORD
 let fileTurn = false;
 const solo = () => true;   // Killer only: the free AIs behind it are never shown
 // Killer's levels. Every level mixes answers; higher levels mix more models and wait for slower, more careful ones.
-const KILLER_VER = '1.8';
+const KILLER_VER = '1.9';
 // Level icons: one style (24px grid, filled, two tones of the level colour via currentColor).
 const LV_ICONS = {
   // Sonic: a speed dart with motion lines
@@ -154,15 +154,15 @@ const LV_ICONS = {
 };
 const LEVELS = {
   sonic: { id: 'sonic', effort: 'low', icon: LV_ICONS.sonic, ver: '2.1', name: 'Killer 2.1 Sonic', short: 'Sonic', tag: 'Instant', speed: 'sonic', maxAsk: 12, race: true, extra: true, desc: 'Instant (2.1). Starts on your question while you pause typing and keeps that start when you only add a question mark, learns how you type so it wastes fewer requests, asks only the quickest model (1 request, about 1% of the hourly free limit), and knows the Roblox rules. Word by word, often under 1 s.' },
-  supra: { id: 'supra', effort: 'medium', icon: LV_ICONS.supra, look: 'sonic', head: 'Sonic Supra', ver: '2.1', name: 'Killer 2.1 Sonic Supra', short: 'Sonic Supra', tag: 'Strongest + fast', speed: 'fast', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 5, grace: 5, mixWait: 35, maxLat: 40, mixCap: 60, plan: true, skipAgree: true, compare: true, settle: true, settleWait: 30, deepTop: 2, deepMix: true, dualMix: true, altWait: 20, sharpCheck: true, review: true, review2: true, reviewWait: 35, verify: 'light', verifyTwo: true, verifyWait: 30, liveDraft: true, desc: 'Strongest and fast (2.1 Supra). Everything Astra does, plus more, with short time limits: a plan lists what a perfect answer needs, every free model answers (the 2 strongest think extra deep), disagreements are worked out point by point, and two of the strongest models each write a full expert answer at the same time. The checker compares the two, keeps the best of both and hunts for hidden mistakes (a second check if anything was fixed), then two fact-checkers re-check the key facts, numbers and code. About 30–90 s (Astra: 1–3 min); about 10–12% of the hourly free limit (around 20–24 requests).' },
+  supra: { id: 'supra', effort: 'medium', icon: LV_ICONS.supra, look: 'sonic', head: 'Sonic Supra', ver: '2.1', name: 'Killer 2.1 Sonic Supra', short: 'Sonic Supra', tag: 'Strong + fast', speed: 'fast', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 5, grace: 5, mixWait: 35, maxLat: 40, mixCap: 60, plan: true, skipAgree: true, compare: true, settle: true, settleWait: 30, deepTop: 2, deepMix: true, dualMix: true, altWait: 20, blindSolve: true, sharpCheck: true, review: true, review2: true, reviewWait: 35, verify: 'light', verifyTwo: true, verifyWait: 30, liveDraft: true, desc: 'Strong and fast (2.1 Supra). Astra’s steps with short time limits: a plan lists what a perfect answer needs, every free model answers (the 2 strongest think extra deep), disagreements are worked out point by point, and two of the strongest models each write a full expert answer at the same time; maths, logic and puzzles are also solved again from scratch. The checker compares them, keeps the best and hunts for hidden mistakes (a second check if anything was fixed), then two fact-checkers re-check the key facts, numbers and code. About 30–90 s (Astra: 1–3 min); about 10–12% of the hourly free limit (around 20–24 requests).' },
   flash: { id: 'flash', effort: 'low', icon: LV_ICONS.flash, ver: '2.0', review: 'quick', reviewWait: 12, agreeSkip: true, name: 'Killer 2.0 Flash', short: 'Flash', tag: 'Fastest', speed: 'lite', maxAsk: 3, mixWait: 4, fastMixer: true, mixCap: 15, liveDraft: true, desc: 'Fast mix (2.0). The 3 quickest models answer, the fastest one mixes them, and the answer appears word by word: a bold answer first, then short points. When the models disagree, a quick check fixes the answer. About 4–10 s; about 2% of the hourly free limit.' },
   pro: { id: 'pro', effort: 'medium', icon: LV_ICONS.pro, ver: '2.0', plan: true, planSimple: true, agreeSkip: true, name: 'Killer 2.0 Pro', short: 'Pro', tag: 'Everyday', speed: 'fast', maxAsk: 4, review: 'quick', reviewWait: 20, liveDraft: true, desc: 'Everyday (2.0). The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into a full, well-organised answer you can read as it is written, then checked against the plan and fixed. About 12–35 s; about 3% of the hourly free limit.' },
-  astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '1.8', name: 'Killer 1.8 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, deepTop: 3, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (1.8). Plans what a perfect answer needs, asks every free model (the 3 strongest think extra deep), finds where they disagree and works out each point, writes one expert answer with deep thinking, checks it hard for hidden mistakes against the plan (a second time if anything was fixed), and a fact-checker re-checks the key facts, numbers and code at the same time as the check. You can read the draft while it is checked. Same steps as 1.7, about twice as fast: usually 1–2 min, at most about 3 min.' },
+  astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '1.9', name: 'Killer 1.9 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, dualMix: true, altWait: 25, blindSolve: true, verifyTwo: true, deepTop: 3, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (1.9). Plans what a perfect answer needs, asks every free model (the 3 strongest think extra deep) and works out each point they disagree on. Two of the strongest models each write a full expert answer with deep thinking, and for maths, logic and puzzles a third solves the problem again from scratch without seeing the others. The checker compares them all, keeps the best and hunts for hidden mistakes (a second time if anything was fixed), while two fact-checkers re-check the key facts, numbers and code. You can read the draft while it is checked. Usually 1–2 min, at most about 3 min.' },
   nomistake: { id: 'nomistake', effort: 'high', icon: LV_ICONS.nomistake, ver: '1.1', name: 'Killer NoMistake 1.1', short: 'NoMistake', tag: 'Fewest mistakes', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 3, grace: 20, mixWait: 80, maxLat: 70, skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, verify: true, liveDraft: true, desc: "Fewest mistakes (1.1). Every free model answers while a plan lists what a perfect answer needs; disagreements are worked out, the strongest mixer writes one answer, it is checked twice, then two independent fact-checkers redo every fact, number and line of code, and anything they find is fixed. Says so when it is unsure instead of guessing. Up to 3–8 min; about 10–12% of the hourly free limit." },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.pro;
 // one short line per level for the level menu (the full description is its tooltip)
-const LV_SHORT = { sonic: 'Instant 2.1. Under 1 s, smarter head start. Uses about 1%.', supra: 'Strongest and fast: everything Astra does plus two expert drafts and two fact-checkers. 30–90 s, about 11%.', flash: 'Fastest mix, checked when unsure. Uses about 2%.', pro: 'Everyday. Planned, mixed live, checked. Uses about 3%.', astra: 'Strongest. Deeper thinking, checked hard, facts re-checked. Usually 1–2 min.', nomistake: "Fewest mistakes. Checked twice, then every fact re-checked. 3–8 min." };
+const LV_SHORT = { sonic: 'Instant 2.1. Under 1 s, smarter head start. Uses about 1%.', supra: 'Astra’s steps, faster: two expert drafts, maths solved twice, two fact-checkers. 30–90 s, about 11%.', flash: 'Fastest mix, checked when unsure. Uses about 2%.', pro: 'Everyday. Planned, mixed live, checked. Uses about 3%.', astra: 'Strongest. Two expert drafts, maths solved twice, checked hard, facts re-checked. 1–2 min.', nomistake: "Fewest mistakes. Checked twice, then every fact re-checked. 3–8 min." };
 const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };
 const killerName = () => (solo() ? level().name : 'Killer');
 
@@ -860,7 +860,20 @@ function mixerOrder(good) {
 
 // Astra 1.4+: a plan of what a perfect answer needs (written while the models answer) and the worked-out verdicts on
 // every point where the answers disagreed. The mixer writes from them and the checker checks against them.
-let turnPlan = '', turnVerdicts = '', turnAlt = '';   // 2.43 turnAlt: Supra's second expert draft, for the checker
+let turnPlan = '', turnVerdicts = '', turnAlt = '', turnSolve = '';   // 2.47 turnSolve: Astra's from-scratch solution   // 2.43 turnAlt: Supra's second expert draft, for the checker
+// 2.47 Astra 1.9: questions with one right answer (maths, logic, puzzles, counting) are solved again from scratch
+const solveWorth = (q) => { q = String(q || ''); return !isSmallTalk(q) && q.length < 4000 && (/\d\s*[-+*/×÷^=<>%]\s*\(?\d|\b(?:solve|calculate|compute|evaluate|simplify|prove|derive|integral|derivative|equation|probability|how many|how much|what is the (?:value|sum|product|remainder)|puzzle|riddle|logic|minimum|maximum|optimal)\b|[计算求解证明概率多少几]|\b(?:kira|berapa|hitung)\b/i.test(q)); };
+const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If its final result differs from the draft's, do not just pick one: work the problem out yourself step by step and keep whichever is right. If they agree, use it as a check.)` : '');
+async function blindSolve(q, good) {
+  const ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text));   // only models that just answered (so they work right now)
+  const m = ok[2] || ok[1];
+  if (!m) return null;
+  try {
+    const text = await Promise.race([askAI(m, `Solve this problem from scratch. Work carefully step by step, check every step and the final result (for example by substituting it back or counting again), and watch for trick wording.\n\n=== PROBLEM ===\n${cap(q, 6000)}${turnSuffix(false)}\n\nEnd with one line: FINAL: <the final answer>`, { retry: false, label: 'solving again…', effort: curEffort() === baseLevel().effort ? 'xhigh' : undefined }), tooSlow((level().mixCap || 60) * 1000 * effScale())]);
+    if (!text || isJunk(text) || text.trim().length <= 10) return null;
+    return { text, by: m };
+  } catch (e) { dbg('[killer] blind solve', m.id, errText(e)); return null; }
+}
 const altText = () => (solo() && turnAlt ? `\n\n=== A SECOND DRAFT (written separately by another strong model) ===\n${turnAlt}\n(Compare the two drafts point by point. Keep the draft's structure, but take anything the second draft gets more right, more complete or more clearly, and drop anything that only one draft claims without good reason.)` : '');
 const planText = () => (solo() && turnPlan ? `\n\n=== WHAT A PERFECT ANSWER NEEDS (a plan: the answer must cover every MUST item and avoid every PITFALL) ===\n${turnPlan}` : '');
 const verdictText = () => (solo() && turnVerdicts ? `\n\n=== VERDICTS ON THE DISPUTED POINTS (worked out carefully: follow them unless you are certain one is wrong) ===\n${turnVerdicts}` : '');
@@ -924,7 +937,7 @@ async function settlePoints(q, good, pts, msg, myRun) {
 
 // 2.43 Supra: the second-strongest mixer writes its own version quietly, alongside the main one
 async function altMix(q, good, msg, myRun, pts) {
-  const L = level(), m = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge)[1];
+  const L = level(), m = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text))[1];
   if (!m) return null;
   try {
     const text = await Promise.race([askAI(m, mixPrompt(q, good, Math.max(SPEEDS[saved.speed].read, 2500), pts), { retry: false, label: 'mixing (2nd draft)…', effort: L.deepMix && curEffort() === baseLevel().effort ? 'xhigh' : undefined }), tooSlow((L.mixCap || 60) * 1000 * effScale())]);
@@ -975,7 +988,7 @@ ${solo() && level().sharpCheck ? SHARP_CHECK : ''}${ultraCode() ? '4. Code (Ultr
 ${q}${turnSuffix(false)}
 
 === DRAFT ANSWER ===
-${draft}${conflictText(pts, 'The answers it was mixed from disagreed on the points above: check each of them in the draft with extra care.')}${verdictText()}${planText()}${altText()}${ultraCode() ? lintText(draft) : ''}`;
+${draft}${conflictText(pts, 'The answers it was mixed from disagreed on the points above: check each of them in the draft with extra care.')}${verdictText()}${planText()}${altText()}${solveText()}${ultraCode() ? lintText(draft) : ''}`;
 // 2.25 NoMistake: two independent fact-checkers redo every checkable point; a third model fixes what they found
 const verifyPrompt = (q, ans) => `You are an independent fact-checker. Your only job is to find mistakes.
 Check every checkable point of the answer below yourself, from first principles: each fact, name, date, number and unit; every calculation (redo it); every step of reasoning; and for code: the syntax, that every function and API really exists, and what the code really does. Also check that it answers exactly what was asked, all of it.
@@ -1254,7 +1267,7 @@ async function turn(q, opts = {}) {
   liveMsg = msg;
   if (raceNow && !webWant) setTimeout(() => { if (messages.includes(msg)) renderChat(); }, 0);   // Sonic 2.1: the request goes out first, then the screen is drawn
   else renderChat();
-  turnPlan = ''; turnVerdicts = ''; turnAlt = '';
+  turnPlan = ''; turnVerdicts = ''; turnAlt = ''; turnSolve = '';
   if (webWant) { const w = await webSearch(q, msg, myRun); if (myRun !== runId) return; if (w) q = `${q}\n\n${w}`; }   // 2.26: results go to every model
   msg.noPlan = !!(solo() && level().planSimple && !fileTurn && !hasFiles && simpleAsk(msg.q || q));
   const planP = solo() && level().plan && mix && !tiny && !msg.noPlan ? makePlan(q, myRun) : null;   // Astra: planned while the models answer (1 request)
@@ -1393,7 +1406,12 @@ async function turn(q, opts = {}) {
     } else {
       // 2.43 Supra: a second strong model writes its own full answer at the same time; the checker gets both
       const altP = solo() && level().dualMix && !fileTurn ? altMix(q, good, msg, myRun, pts) : null;
+      const solveP = solo() && level().blindSolve && !fileTurn && solveWorth(msg.q || q) ? blindSolve(msg.q || q, good) : null;   // the question itself, without the web results   // 2.47 Astra 1.9
       res = await combineAll(q, good, msg, myRun, pts);
+      if (solveP && res) {
+        const sv = await Promise.race([solveP, sleep((level().altWait || 15) * 1000 * effScale())]);
+        if (sv && myRun === runId) { turnSolve = cap(sv.text, 6000); msg.solved = true; }
+      }
       if (altP && res) {
         const alt = await Promise.race([altP, sleep((level().altWait || 15) * 1000 * effScale())]);
         if (alt && alt.by !== res.by && !sameText(alt.text, res.text)) { turnAlt = cap(alt.text, 9000); msg.dual = true; }

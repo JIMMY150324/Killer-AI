@@ -125,6 +125,12 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**See what Killer is doing, and what comes next (2.46):** under the thinking animation, a step track now shows:
+- **Now:** the step Killer is on, with live detail (for example "Planning + asking the models · 5/8 answered" or "Settling disagreements · 2").
+- **Next:** the step that comes after it. Steps that only run when needed say "(if needed)", such as the second check or the fact re-check.
+- A row of dots for every step of your level: green for done, a moving bar for now, empty for still to come, dashed for skipped. Hover a dot to see its name. The counter (for example 3/8) shows how far along it is.
+- The steps follow your level: Sonic shows a quick answer; Supra, Astra and NoMistake show every step. Words in all 12 languages.
+
 **Astra 1.8: about twice as fast, same quality (2.45):**
 - Astra keeps every step of 1.7: the plan, every free model (the 3 strongest think extra deep), each disagreement worked out, a deep-thinking expert answer, the hard check (twice if anything was fixed) and the fact re-check.
 - **Faster:** the fact-checker now starts at the same time as the hard check instead of after it, and its findings are applied to the checked answer. Very slow models are no longer waited for so long (the 3 strongest are always waited for), and each step has a shorter time limit.

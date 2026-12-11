@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StudioRelay",
-  "version": "2.43.0",
+  "version": "2.44.0",
   "description": "Killer: one free AI model (Sonic 2.1, Sonic 2.1 Supra, Flash 2.0, Pro 2.0, Astra 1.7, NoMistake 1.1) for questions, web search, code, pictures, videos, files and Roblox Studio. No key, no sign-in.",
   "permissions": [
     "storage",

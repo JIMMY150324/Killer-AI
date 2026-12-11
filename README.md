@@ -125,6 +125,11 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Frank mode (2.44):** turn on **Frank mode 🗣** in the sidebar settings for straight, complete answers on any normal topic: health, law, money, relationships, history, mature or dark subjects and dark fiction.
+- No lectures, no "consult a professional" padding, and no refusing a normal question just because it sounds edgy. A warning appears only when there is a real risk you probably don't know about, in one short sentence.
+- Anything that would help hurt people (weapons, attacks, abuse, breaking into systems that aren't yours) is still declined in one sentence, and the rest of the question is answered. The free models keep their own limits.
+- While it is on, a green **🗣 Frank ×** chip sits by the question box; click it to turn Frank mode off. Works on every level, and is remembered.
+
 **Sonic Supra: everything Astra does, and more (2.43):**
 - Supra now has every step Astra has: a full plan, the 2 strongest models think extra deep, disagreements worked out, a deep-thinking mixer, a hard check (twice if anything was fixed) and a fact re-check.
 - **On top of Astra:** two of the strongest models each write a full expert answer at the same time. The checker compares the two drafts point by point and keeps the best of both. Then **two** fact-checkers (Astra uses one) re-check the key facts, numbers and code. Small talk, poems and stories skip this.

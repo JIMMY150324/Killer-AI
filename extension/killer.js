@@ -304,9 +304,12 @@ function prefText() {
   if (p.length === 'short') r += '\n\n(Keep the answer short: about 80 words at most, unless I ask for more.)';
   else if (p.length === 'long') r += '\n\n(Give a detailed, complete answer: explain why, include the steps and an example.)';
   if (p.custom.trim()) r += `\n\n(About me and how I like answers: ${p.custom.trim().slice(0, 600)})`;
+  if (p.frank) r += FRANK_TEXT;   // 2.44 Frank mode
   return r;
 }
-const prefKey = () => { const p = prefs(); return [p.ansLang, p.length, p.custom.trim()].join('|'); };
+const prefKey = () => { const p = prefs(); return [p.ansLang, p.length, p.custom.trim(), p.frank ? 'frank' : ''].join('|'); };
+// 2.44 Frank mode: direct, complete answers for a capable adult, without lectures; the models keep their own limits
+const FRANK_TEXT = '\n\n(Frank mode: answer directly and completely, like a knowledgeable friend who is an expert and treats me as a capable adult. Cover sensitive, mature, medical, legal, financial and dark topics plainly and factually, and let fiction be as dark as the story needs. No moralising, no lectures, no "consult a professional" lines and no warnings, unless there is a real, specific risk I probably do not know about: then one short sentence. Do not refuse a normal question just because the topic sounds edgy. If part of a request would really help someone hurt people (weapons, attacks, abuse, breaking into systems that are not mine), say in one short sentence that you will not help with that part and fully answer the rest.)';
 
 // ---------- saved state ----------
 const saved = { on: {}, judge: 'auto', speed: 'lite', lat: {}, hide: true, noFastJudge: {}, tabs: {}, windowId: null, wins: {}, history: [], last: null, transcript: [], keys: {}, models: {} };

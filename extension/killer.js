@@ -1020,6 +1020,7 @@ function verifyStart(q, res, good, msg) {
 }
 async function verifyFinal(q, res, good, msg, myRun, pre) {
   if (pre === null) return;   // started early and found nothing worth checking
+  if (msg._checkUntil && msg._checkUntil - Date.now() < 4000) return;   // 2.52: out of checking time
   const strong = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && a !== res.by);
   const pool = strong.concat(helperModels([res.by]).filter((a) => !strong.includes(a)));
   const light = level().verify === 'light';   // Astra 1.7: one fact-checker, skipped when there is nothing to check
@@ -1029,7 +1030,7 @@ async function verifyFinal(q, res, good, msg, myRun, pre) {
   stepTo(msg, 'facts'); msg.phase = msg.status = light ? `🛡 ${killerName()} is re-checking the key facts…` : `🛡 ${killerName()} is re-checking every fact…`;
   liveStatus(msg);
   const wait = (level().verifyWait || 120) * 1000 * effScale();   // 2.42 Supra: a short limit
-  const runs = pre ? await pre.runs : await Promise.all(vs.map((m) => Promise.race([askAI(m, verifyPrompt(q, res.text), { retry: false, label: 'verifying…' }), tooSlow(wait)]).then((t) => String(t || '')).catch(() => null)));
+  const runs = pre ? await Promise.race([pre.runs, sleep(Math.max(1000, (msg._checkUntil || Infinity) - Date.now()))]).then((r) => r || []) : await Promise.all(vs.map((m) => Promise.race([askAI(m, verifyPrompt(q, res.text), { retry: false, label: 'verifying…' }), tooSlow(wait)]).then((t) => String(t || '')).catch(() => null)));
   if (myRun !== runId) return;
   const ok = runs.filter((t) => t && !isJunk(t));
   if (!ok.length) return;
@@ -1046,6 +1047,7 @@ async function verifyFinal(q, res, good, msg, myRun, pre) {
   const fixers = pool.filter((a) => !vs.includes(a)).concat(vs);
   for (const fixer of fixers.slice(0, 2)) {
     if (myRun !== runId) return;
+    if (msg._checkUntil && msg._checkUntil - Date.now() < 4000) return;   // 2.52: out of checking time
     try {
       let t = await Promise.race([askAI(fixer, `You are the final editor. Independent fact-checkers reviewed the answer below and flagged the points listed. Check each flag yourself first: fix it only if it is really wrong or really missing, and ignore a flag that is itself wrong. Change nothing else. Then reply with ONLY the complete final answer, in the same format (headings, lists, code blocks, bold file names), with nothing about the checking.
 
@@ -1056,7 +1058,7 @@ ${cap(q, 6000)}${turnSuffix(false)}
 - ${flags.slice(0, 12).join('\n- ')}
 
 === ANSWER ===
-${res_cap(res.text)}`, { retry: false, label: 'fixing…' }), tooSlow((level().fixWait || 150) * 1000 * effScale())]);
+${res_cap(res.text)}`, { retry: false, label: 'fixing…' }), tooSlow(Math.min((level().fixWait || 150) * 1000 * effScale(), Math.max(4000, (msg._checkUntil || Infinity) - Date.now())))]);
       t = String(t || '').replace(/^\s*(here is|here's)[^\n]{0,80}\n+/i, '');
       if (t && !isJunk(t) && t.trim().length >= res.text.trim().length * 0.5) { res.text = t; msg.verified.fixed = true; return; }
     } catch (e) { dbg(e); }
@@ -1076,9 +1078,10 @@ async function reviewAnswer(q, draft, mixer, good, msg, myRun, pts, skip = null,
   if (order.length < 2) order = order.concat(AIS.filter((a) => isApi(a) && !a.noJudge && !needsKey(a) && a !== mixer && a !== skip && !order.includes(a) && (saved.on[a.id] || a.on) && !((resting[a.id] || 0) > Date.now()))
     .sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000)));
   if (quick) order = order.slice().sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000));   // the fastest checker
-  const wait = (fileTurn ? (quick ? 60 : 150) : (level().reviewWait || 75)) * 1000 * effScale();
+  let wait = (fileTurn ? (quick ? 60 : 150) : (level().reviewWait || 75)) * 1000 * effScale();
   for (const m of order.slice(0, quick ? 1 : 2)) {
     if (myRun !== runId) return null;
+    if (msg._checkUntil) { const left = msg._checkUntil - Date.now(); if (left < 4000) return null; wait = Math.min(wait, left); }   // 2.52: out of checking time
     stepTo(msg, second ? 'check2' : 'check'); msg.phase = msg.status = solo() ? `✦ ${killerName()} is ${second ? 'checking the answer a second time' : 'checking the mixed answer'}…` : `✦ ${m.name} is checking the mixed answer…`;
     liveStatus(msg);
     try {
@@ -1264,6 +1267,7 @@ async function turn(q, opts = {}) {
   const reqStart = useTotal();
   const msg = { role: 'killer', status: '', phase: mix ? `🧪 Mixing ${team.length} models…` : `Asking ${team.length} AIs…`, final: '', q, show: opts.show, files: opts.files, fixDepth: opts.fixDepth || 0, level: solo() ? level().id : undefined, effort: solo() ? curEffort() : undefined, code: codeMode() || undefined, ultra: ultraCode() || undefined, asked: team.map((a) => a.id), t0: Date.now(), quick: tiny || undefined, fresh };
   for (const a of team) status[a.id] = { cls: 'run', text: 'waiting…' };
+  msg._reqStart = reqStart;
   messages.push(msg);
   liveMsg = msg;
   if (raceNow && !webWant) setTimeout(() => { if (messages.includes(msg)) renderChat(); }, 0);   // Sonic 2.1: the request goes out first, then the screen is drawn
@@ -1275,7 +1279,7 @@ async function turn(q, opts = {}) {
 
   // Everyone answers. Once enough good answers are in, Killer stops waiting for slow AIs (see SPEEDS).
   const results = [];
-  const t0 = Date.now();
+  const t0 = Date.now(); msg.t0 = t0;
   const sp = SPEEDS[saved.speed];
   const goodAt = [];   // when the 1st, 2nd, 3rd good answer arrived
   let collecting = true;   // answers that arrive after Killer stopped waiting are ignored
@@ -1425,6 +1429,7 @@ async function turn(q, opts = {}) {
       }
     }
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
+    if (res && solo()) { msg._res = res; msg._checkUntil = Date.now() + (CHECK_BUDGET[level().id] || 120) * (fileTurn ? 1.5 : 1) * 1000 * effScale(); }   // 2.52: the checks after the draft have one time limit in all
     const early = res && solo() && level().verify && level().earlyVerify && level().review && !fileTurn ? verifyStart(q, res, good, msg) : undefined;   // 2.45 Astra 1.8
     if (res && solo() && level().review && !(msg.agreed = level().review === 'quick' && !fileTurn && answersAgree(q, good))) {
       if (level().liveDraft) { msg.stream = asKiller(res.text); msg.drafting = false; }   // the draft stays on screen while it is checked
@@ -2233,6 +2238,26 @@ function stepsFor(m) {
   s.push('answer');
   return s;
 }
+// 2.52: after the draft is written, all the checks together get at most this many seconds (x1.5 for code and files)
+const CHECK_BUDGET = { flash: 30, pro: 60, supra: 75, astra: 150, nomistake: 210 };
+// 2.52: "Use this answer now": the draft on screen becomes the answer, the remaining checks are skipped
+function finishNow(m) {
+  const r = m && m._res;
+  if (!busy || liveMsg !== m || !r || !r.text || m.final) return;
+  runId++;   // everything still running for this turn stops
+  const text = asKiller(r.text);
+  m.final = text; m._doneAt = Date.now(); m.early = true;
+  m.by = m.mixName = killerName();
+  m.secs = ((Date.now() - m.t0) / 1000).toFixed(1); m.reqs = useTotal() - (m._reqStart ?? useTotal());
+  stepsDone(m);
+  delete m.stream; delete m.drafting;
+  liveMsg = null; setBusy(false);
+  saved.last = { q: m.q, a: text, by: r.by && r.by.id };
+  saved.transcript = [...(saved.transcript || []), { q: m.q, a: text }].slice(-6);
+  save(); renderChat(true);
+  if (typeof studioAfter === 'function') studioAfter(m);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-finishnow]'); if (b) { const m = messages[+b.dataset.finishnow]; finishNow(m); } });
 // 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
 const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 35, compare: 5, settle: 12, mix: 35, check: 22, check2: 20, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
 function stepTo(m, s) {
@@ -2283,8 +2308,9 @@ function stepsHtml(m) {
   const dots = list.map((id, k) => `<i class="${k < i ? (seen.includes(id) ? 'done' : 'skip') : k === i ? 'cur' : ''}" title="${esc(label(id))}"></i>`).join('');
   const next = nx ? `<span class="tsnext"><b>${esc(tx('st_next'))}</b> ${esc(label(nx))}${maybe(nx) ? ` <em>(${esc(tx('st_ifNeeded'))})</em>` : ''}</span>` : '';
   const left = timeLeft(m, list, i);
-  const sig = `${m.level}|${i}|${now}|${nx}|${!!left}`;
-  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span>${left ? `<span class="tsleft">⏳ ${esc(left)}</span>` : ''}</div>`;
+  const fin = m._res && m._res.text && !m.final && !m.steps;
+  const sig = `${m.level}|${i}|${now}|${nx}|${!!left}|${fin}`;
+  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span>${left ? `<span class="tsleft">⏳ ${esc(left)}</span>` : ''}${fin ? `<button type="button" class="tsfin" data-finishnow="${messages.indexOf(m)}" title="${esc(tx('finishNowT'))}">✓ ${esc(tx('finishNow'))}</button>` : ''}</div>`;
 }
 
 // The thinking animation: the level's own icon moves, and the word changes every few seconds.
@@ -2374,7 +2400,7 @@ function killerHtml(m, i) {
   if (m.final) {
     const lv = LEVELS[m.level];
     const by = solo() ? `<span class="by killer${lv ? ' lv-' + lv.id : ''}" title="${lv ? esc(lv.desc) : 'Killer'}"><img src="icons/killer.svg" alt="">${lv ? `${esc(lv.name)} <i>${lv.icon}</i>` : 'Killer'}</span>` : m.by ? (m.mix ? `<span class="by mix" title="All answers combined into one">🧪 ${esc(m.mixName || 'Mix')}</span>` : `<span class="by" title="Chosen as the best answer">★ ${esc(m.by)}</span>`) : '';
-    const how = solo() ? (m.firstMs && ['sonic', 'supra', 'flash', 'pro'].includes(m.level) ? `${tx('firstWord', { s: (m.firstMs / 1000).toFixed(1) })}${m.headStart ? ' ' + tx('headStartTag') : ''} · ` : '') + (m.secs ? tx('secsN', { s: m.secs }) : '') + (m.reqs ? ` · ${tx(m.reqs > 1 ? 'reqMany' : 'reqOne', { n: m.reqs, p: Math.max(1, Math.round((m.reqs / USE_LIMIT) * 100)) })}` : '') + (m.memo ? ' · ' + tx('fromMemory') : '') + (m.quick ? ' · ' + tx('quickReply') : '') + (m.effort && !m.memo && !m.quick ? ` · ${tx('effortWord', { eff: effName(m.effort) })}` : '') + (m.code ? ' · ' + (m.ultra ? tx('ultraWord') : tx('code')) : '') + (m.lint != null ? ' · ' + (m.lint ? tx('lintWarn', { n: m.lint }) : tx('lintOk')) : '') + (m.leadAgree ? ' · ' + tx('astraAgree') : '') + (m.ask ? ' · ' + tx('askedBack') : '') + (typeof webHow === 'function' ? webHow(m) : '') + (m.verified ? ' · ' + (!m.verified.flags ? tx('nmClean') : m.verified.fixed ? tx('nmFixed', { n: m.verified.flags }) : tx('nmFlagged', { n: m.verified.flags })) : '') + (m.media ? ' · ' + (m.media.kind === 'vid' ? tx('mVideoWord') : tx('mPicWord')) + (m.media.style === 'real' ? ' · ' + tx('crReal') : '') : '') + (m.agreed ? ' · ' + tx('modelsAgreed') : '') + (m.checked ? (m.conflicts ? ` · ${tx(m.conflicts > 1 ? 'disSettledMany' : 'disSettledOne', { n: m.conflicts })}` : '') + (m.checked === 'quick' ? ' · ' + tx('checkedQuick') : m.checked === 'twice' ? ' · ' + tx('checkedTwice') : ' · ' + tx('doubleChecked')) + (m.noFix ? ', ' + tx('nothingToFix') : '') : '') : m.how ? `${esc(m.how)}${m.secs ? ` · ${m.secs}s` : ''}` : esc((m.status || '').replace(/^Best answer:\s*/, ''));
+    const how = solo() ? (m.firstMs && ['sonic', 'supra', 'flash', 'pro'].includes(m.level) ? `${tx('firstWord', { s: (m.firstMs / 1000).toFixed(1) })}${m.headStart ? ' ' + tx('headStartTag') : ''} · ` : '') + (m.secs ? tx('secsN', { s: m.secs }) : '') + (m.reqs ? ` · ${tx(m.reqs > 1 ? 'reqMany' : 'reqOne', { n: m.reqs, p: Math.max(1, Math.round((m.reqs / USE_LIMIT) * 100)) })}` : '') + (m.memo ? ' · ' + tx('fromMemory') : '') + (m.quick ? ' · ' + tx('quickReply') : '') + (m.effort && !m.memo && !m.quick ? ` · ${tx('effortWord', { eff: effName(m.effort) })}` : '') + (m.code ? ' · ' + (m.ultra ? tx('ultraWord') : tx('code')) : '') + (m.lint != null ? ' · ' + (m.lint ? tx('lintWarn', { n: m.lint }) : tx('lintOk')) : '') + (m.leadAgree ? ' · ' + tx('astraAgree') : '') + (m.ask ? ' · ' + tx('askedBack') : '') + (m.early ? ' · ' + tx('finishedEarly') : '') + (typeof webHow === 'function' ? webHow(m) : '') + (m.verified ? ' · ' + (!m.verified.flags ? tx('nmClean') : m.verified.fixed ? tx('nmFixed', { n: m.verified.flags }) : tx('nmFlagged', { n: m.verified.flags })) : '') + (m.media ? ' · ' + (m.media.kind === 'vid' ? tx('mVideoWord') : tx('mPicWord')) + (m.media.style === 'real' ? ' · ' + tx('crReal') : '') : '') + (m.agreed ? ' · ' + tx('modelsAgreed') : '') + (m.checked ? (m.conflicts ? ` · ${tx(m.conflicts > 1 ? 'disSettledMany' : 'disSettledOne', { n: m.conflicts })}` : '') + (m.checked === 'quick' ? ' · ' + tx('checkedQuick') : m.checked === 'twice' ? ' · ' + tx('checkedTwice') : ' · ' + tx('doubleChecked')) + (m.noFix ? ', ' + tx('nothingToFix') : '') : '') : m.how ? `${esc(m.how)}${m.secs ? ` · ${m.secs}s` : ''}` : esc((m.status || '').replace(/^Best answer:\s*/, ''));
     const showAll = !solo() && m.all && m.all.length > 1;
     const retry = m.q ? `<button type="button" data-retry="${i}" title="${esc(tx('askAgainT'))}">↻ ${esc(tx('retry'))}</button>` : '';
     const files = [];

@@ -125,6 +125,11 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Fixed: the answer was ready but Killer kept working (2.52):**
+- Code and file answers give every check a long wait, so when a checking model got stuck the turn could keep going for many minutes after the code was already written.
+- **Time limit for the checks:** once the answer is written, all the checks together get at most Flash 30 s, Pro 60 s, Supra 75 s, Astra 150 s, NoMistake 210 s (1.5× for code and files). When time runs out, Killer finishes with the best answer it has.
+- **✓ Use this answer now:** while the draft is being checked, a button under the step track ends the turn at once and keeps the draft as the answer. The answer then says "finished early".
+
 **Astra 2.0: the strongest Killer, using more requests (2.51):**
 - **Three deep expert drafts:** three of the strongest models each write a full answer with deep thinking (1.9 had two). The checker compares all three.
 - **Maths, logic and puzzles solved three ways:** besides the drafts, two more models each solve the problem again from scratch without seeing the others. If any result differs, the checker works it out step by step instead of following the majority.

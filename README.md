@@ -125,6 +125,14 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**3D models: planned, drafted, checked and improved (2.49):**
+- **Plan first** (Pro and higher): a model writes down the real sizes and the 12–30 key parts a detailed model needs, which come in mirrored pairs and what makes it recognisable. Every draft follows it.
+- **Several drafts:** Supra, Astra and NoMistake build 3 drafts at once (one of them by the strongest model), Pro builds 2, Flash and Sonic 1.
+- **Automatic check:** Killer checks each draft itself for parts floating in the air, parts missing their mirror twin, exact copies, parts too small to see, too little detail and too few colours, then picks the best draft.
+- **Art-director pass:** the strongest model gets the best draft with the list of problems and improves it: fixes the problems, corrects proportions against the real object and adds missing details. The improved version is kept only if it is at least as good. Supra, Astra and NoMistake always do this; Pro does it when the check found problems.
+- The step track shows the 3D steps (planning, drafts, checking, improving) with the time left.
+- Requests per 3D model: Flash and Sonic 1, Pro 3–4, Supra, Astra and NoMistake about 5.
+
 **Time left, step times and more detailed 3D (2.48):**
 - **Time left:** the step track under the thinking animation shows about how long is left (for example "⏳ about 40 s left"). It starts from typical times for each level and then learns from how long your own answers take.
 - **Step times:** under a finished answer, a small line shows how long each step took, for example "⏱ Asking 18 s · Writing 22 s · Checking 15 s".

@@ -2212,6 +2212,7 @@ function progressHtml(m) {
 
 // 2.46: under the thinking animation, a step track: what Killer is doing now and what it does next
 function stepsFor(m) {
+  if (m.steps) return m.steps;   // 2.49: a turn with its own steps (3D models)
   const L = LEVELS[m.level] || level();
   if (L.race) return ['ask', 'answer'];
   const s = ['ask'];
@@ -2225,7 +2226,7 @@ function stepsFor(m) {
   return s;
 }
 // 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
-const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 15, compare: 4, settle: 8, mix: 18, check: 12, check2: 8, facts: 6 }, astra: { ask: 30, compare: 5, settle: 12, mix: 30, check: 20, check2: 15, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 } };
+const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8 }, supra: { ask: 15, compare: 4, settle: 8, mix: 18, check: 12, check2: 8, facts: 6 }, astra: { ask: 30, compare: 5, settle: 12, mix: 30, check: 20, check2: 15, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
 function stepTo(m, s) {
   if (m.step === s) return;
   const now = Date.now();
@@ -2241,7 +2242,7 @@ function stepsDone(m) {
   for (const id of stepsFor(m)) if (id !== 'answer') { const key = id === 'dual' ? 'mix' : id, v = (m.stepMs[key] || 0) / 1000; a.s[key] = Math.round(((1 - k) * (a.s[key] || 0) + k * v) * 10) / 10; }
   a.n = Math.min(a.n + 1, 99);
 }
-const stepAvg = (lv, id) => { const a = (saved.stepAvg || {})[lv]; if (a && a.n) return a.s[id] || 0; return ((STEP_DEFAULT[lv] || {})[id] || 0) * (['check2', 'facts', 'settle'].includes(id) ? 0.6 : 1); };
+const stepAvg = (lv, id) => { const a = (saved.stepAvg || {})[lv]; if (a && a.n) return a.s[id] || 0; return ((STEP_DEFAULT[lv] || {})[id] || STEP_DEFAULT.any[id] || 0) * (['check2', 'facts', 'settle'].includes(id) ? 0.6 : 1); };
 const fmtSecs = (sec) => sec < 60 ? tx('st_sec', { n: sec < 20 ? Math.max(1, Math.round(sec)) : Math.round(sec / 5) * 5 }) : tx('st_min', { n: (Math.round(sec / 30) / 2).toLocaleString(uiLang()) });
 function timeLeft(m, list, i) {
   if (!solo() || !m.level) return '';
@@ -2253,7 +2254,7 @@ function timeLeft(m, list, i) {
 }
 function stepTimesHtml(m) {
   if (!solo() || !m.stepMs || !m._stepsDone) return '';
-  const order = ['ask', 'compare', 'settle', 'mix', 'check', 'check2', 'facts'];
+  const order = ['ask', 'compare', 'settle', 'mix', 'check', 'check2', 'facts', 'm3dplan', 'm3dbuild', 'm3dcheck', 'm3dfix'];
   const parts = order.filter((id) => m.stepMs[id] >= 500).map((id) => `${tx('st_t_' + id)} ${fmtSecs(m.stepMs[id] / 1000)}`);
   return parts.length > 1 ? `<span class="sttimes">⏱ ${esc(parts.join(' · '))}</span>` : '';
 }
@@ -2264,7 +2265,7 @@ function stepsHtml(m) {
   let i = list.indexOf(cur); if (i < 0) i = 0;
   const seen = (m._seen = m._seen || []); if (!seen.includes(list[i])) seen.push(list[i]);
   const label = (id) => id === 'ask' ? tx(L.race ? 'st_race' : L.plan ? 'st_askPlan' : 'st_ask') : tx('st_' + id);
-  const maybe = (id) => (id === 'settle' && !m.conflicts) || (id === 'check' && L.review === 'quick') || id === 'check2' || (id === 'facts' && L.verify === 'light');
+  const maybe = (id) => (id === 'm3dfix' && m.level === 'pro') || (id === 'settle' && !m.conflicts) || (id === 'check' && L.review === 'quick') || id === 'check2' || (id === 'facts' && L.verify === 'light');
   const ph = String(m.phase || m.status || '');
   let now = label(list[i]);
   const r = ph.match(/(\d+)\/(\d+) replied/); if (list[i] === 'ask' && r) now += ` · ${tx('st_replied', { a: r[1], b: r[2] })}`;

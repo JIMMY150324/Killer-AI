@@ -18,7 +18,7 @@ function m3dColour(c) {
 const m3dRgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) / 255);
 
 // ---------- what the AI is asked ----------
-const m3dPrompt = (what, base) => `You are a skilled 3D modeller. Build this as a 3D model made of simple shapes: "${cap(what, 500)}"
+const m3dPrompt = (what, base, x = {}) => `You are a skilled 3D modeller. Build this as a 3D model made of simple shapes: "${cap(what, 500)}"
 Reply with ONLY JSON, no words and no code fences:
 {"name":"Short name","parts":[{"s":"box","p":[0,0.5,0],"d":[1,1,1],"r":[0,0,0],"c":"#4a90d9","m":0,"g":0.5,"e":0}]}
 Each part:
@@ -37,7 +37,38 @@ Rules:
 - Prefer rounded parts for anything that is soft or moulded in real life (roundbox, roundcyl, dome, capsule); keep sharp boxes for buildings, planks and machines.
 - A detailed wheel = a dark "tyre" + a metal "hollow" rim just inside it (h about 0.6, a little narrower) + a "roundcyl" hub in the middle + 5 to 8 thin box spokes from the hub to the rim, all with the same "r".
 - Things that are mirror-symmetric (cars, animals, people, buildings) are exactly symmetric on x.
-- Short numbers (2 decimals).${base ? `\n\nThis is the current model. Change it as asked and keep everything else the same:\n${cap(base, 9000)}` : ''}`;
+- Short numbers (2 decimals).${x.plan ? `\n\n=== PLAN (real sizes and the parts a detailed model needs: follow it) ===\n${cap(x.plan, 2500)}` : ''}${x.fix ? `\n\n=== YOUR JOB: IMPROVE THIS MODEL ===\nYou are the art director. Make the model below clearly better and closer to the real thing:\n1. Fix every problem the automatic check found:\n- ${x.fix.join('\n- ')}\n2. Compare every proportion with the real object (and the plan) and fix the ones that look wrong.\n3. Add the most important missing details, using rounded parts where the real ones are soft or moulded.\n4. Keep what already looks good. Reply with the WHOLE improved model, not only the changes.\n\n${cap(base, 9000)}` : base ? `\n\nThis is the current model. Change it as asked and keep everything else the same:\n${cap(base, 9000)}` : ''}`;
+// 2.49: before building, a plan of the real sizes and the parts a detailed model needs
+const m3dPlanPrompt = (what) => `You are planning a detailed, realistic 3D model of: "${cap(what, 500)}"
+Write a short plan (plain lines, no JSON, under 220 words):
+- The real overall size: width (x), height (y), depth (z) in metres. Y is up, the front faces +z.
+- 12 to 30 key parts: what each is, its rough size and where it sits (front/back, left/right, top/bottom), its colour and material (metal, glossy, matte, glowing).
+- Which parts come in mirrored left/right pairs, and which parts are round or soft (rounded parts) and which are sharp.
+- The 3 details that make it instantly recognisable.`;
+// 2.49: an automatic check of a model: floating parts, broken symmetry, copies, too little detail
+function m3dIssues(md) {
+  const P = md.parts, B = P.map((p) => { const g = m3dPartGeo(p), b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let k = 0; k < g.p.length; k += 3) for (let n = 0; n < 3; n++) { b[n] = Math.min(b[n], g.p[k + n]); b[n + 3] = Math.max(b[n + 3], g.p[k + n]); } return b; });
+  const all = m3dBounds(P), size = Math.max(all[3] - all[0], all[4] - all[1], all[5] - all[2]) || 1, tol = size * 0.015, out = [], name = (k) => `part ${k + 1} (${P[k].s} at ${P[k].p.map((x) => x.toFixed(2)).join(', ')})`;
+  const touch = (a, b) => [0, 1, 2].every((n) => a[n] <= b[n + 3] + tol && b[n] <= a[n + 3] + tol);
+  const seen = new Set(), stack = [];
+  B.forEach((b, k) => { if (b[1] <= all[1] + tol) { seen.add(k); stack.push(k); } });
+  while (stack.length) { const k = stack.pop(); B.forEach((b, j) => { if (!seen.has(j) && touch(B[k], b)) { seen.add(j); stack.push(j); } }); }
+  const fl = P.map((p, k) => k).filter((k) => !seen.has(k));
+  if (fl.length) out.push(`${fl.length} part${fl.length > 1 ? 's float' : ' floats'} in the air without touching the rest: ${fl.slice(0, 8).map(name).join('; ')}. Move each so it touches the part it belongs to (or remove it).`);
+  const off = P.map((p, k) => k).filter((k) => Math.abs(P[k].p[0]) > tol);
+  const mate = (k) => P.some((q, j) => j !== k && q.s === P[k].s && Math.abs(q.p[0] + P[k].p[0]) < tol * 2 && Math.abs(q.p[1] - P[k].p[1]) < tol * 2 && Math.abs(q.p[2] - P[k].p[2]) < tol * 2);
+  const lone = off.filter((k) => !mate(k));
+  if (off.length >= 4 && lone.length && lone.length <= off.length * 0.5) out.push(`${lone.length} part${lone.length > 1 ? 's have' : ' has'} no mirror twin on the other side (x → -x): ${lone.slice(0, 8).map(name).join('; ')}. Add the twin or centre the part.`);
+  const dup = P.map((p, k) => k).filter((k) => P.some((q, j) => j < k && q.s === P[k].s && q.p.every((x, n) => Math.abs(x - P[k].p[n]) < tol * 0.3) && q.d.every((x, n) => Math.abs(x - P[k].d[n]) < tol * 0.3)));
+  if (dup.length) out.push(`${dup.length} part${dup.length > 1 ? 's are exact copies' : ' is an exact copy'} of another in the same place: ${dup.slice(0, 6).map(name).join('; ')}. Remove them.`);
+  const tiny = P.map((p, k) => k).filter((k) => Math.max(...P[k].d) < size * 0.006);
+  if (tiny.length) out.push(`${tiny.length} part${tiny.length > 1 ? 's are' : ' is'} too small to see: ${tiny.slice(0, 6).map(name).join('; ')}.`);
+  if (P.length < 20) out.push(`Only ${P.length} parts: add more real details (aim for 30 to 90 parts).`);
+  if (new Set(P.map((p) => p.c)).size < 3) out.push('Almost everything is one colour: use the real colours of each part.');
+  const pen = fl.length * 6 + lone.length * 3 + dup.length * 2 + tiny.length + (P.length < 20 ? 15 : 0);
+  return { list: out, pen };
+}
+const m3dQuality = (md) => m3dScore(md) - m3dIssues(md).pen;
 
 // a model's reply -> a clean model, or null
 function m3dParse(text) {
@@ -669,24 +700,56 @@ function m3dAsk(q) {
   if (codeMode() || s.length > 300 || M3D_NOT.test(s) || QUESTION_RE.test(s)) return null;
   return M3D_RE.some((re) => re.test(s)) ? { what: s } : null;
 }
-async function m3dMake(what, base, myRun) {
-  const lv = level().id, n = ['pro', 'supra', 'astra', 'nomistake'].includes(lv) ? 2 : 1;
-  const team = drawTeam(n + 2), spares = team.slice(n);
+// 2.49: plan -> several drafts from different models -> automatic check -> the best draft is improved by the strongest model
+async function m3dMake(what, base, myRun, msg) {
+  const lv = level().id, strong = ['supra', 'astra', 'nomistake'].includes(lv), pro = lv === 'pro', n = strong ? 3 : pro ? 2 : 1;
+  const rank = (a) => { const r = JUDGE_ORDER.indexOf(a.id); return r < 0 ? 99 : r; };
+  const quick = drawTeam(n + 3), best = drawTeam(99).sort((a, b) => rank(a) - rank(b));
+  const step = (id, ph) => { if (msg) { if (typeof stepTo === 'function') stepTo(msg, id); if (ph) msg.phase = msg.status = ph; if (typeof liveStatus === 'function') liveStatus(msg); } };
+  let plan = '';
+  if ((strong || pro) && !base) {
+    step('m3dplan', tx('m3dPlanning'));
+    const pm = best[1] || best[0] || quick[0];
+    try { const t = await Promise.race([askAI(pm, m3dPlanPrompt(what), { retry: false, label: 'planning 3D…', effort: 'low' }), tooSlow(35000)]); if (t && !isJunk(t) && String(t).length > 40) plan = cap(String(t), 2500); } catch (e) { dbg('[killer] 3D plan', e); }
+    if (myRun !== runId) return null;
+  }
+  step('m3dbuild', tx('m3dMaking'));
+  const builders = (strong ? [best[0], ...quick] : quick).filter((a, k, arr) => a && arr.indexOf(a) === k);
+  const spares = builders.slice(n);
   const one = async (first) => {
     for (let t = 0, m = first; m && t < 2; t++, m = spares.shift()) {
       if (myRun !== runId) return null;
       try {
-        const text = await Promise.race([askAI(m, m3dPrompt(what, base), { retry: true, label: 'building 3D…', effort: 'low' }), tooSlow(90000)]);
+        const text = await Promise.race([askAI(m, m3dPrompt(what, base, { plan }), { retry: true, label: 'building 3D…', effort: strong ? undefined : 'low' }), tooSlow((strong ? 120 : 90) * 1000)]);
         const md = m3dParse(text);
         if (md) return md;
       } catch (e) { dbg('[killer] 3D', e); }
     }
     return null;
   };
-  const got = await firstThenGrace(team.slice(0, n).map(one), 15000);
-  if (!got.length) return null;
-  got.sort((a, b) => m3dScore(b) - m3dScore(a));
-  const md = got[0];
+  const got = await firstThenGrace(builders.slice(0, n).map(one), strong ? 30000 : 15000);
+  if (!got.length || myRun !== runId) return null;
+  step('m3dcheck', tx('m3dChecking'));
+  const qs = new Map(got.map((g) => [g, m3dQuality(g)]));   // worked out once per draft
+  got.sort((a, b) => qs.get(b) - qs.get(a));
+  let md = got[0];
+  const iss = m3dIssues(md);
+  if (strong || (pro && iss.list.length)) {   // the art director improves the best draft
+    step('m3dfix', tx('m3dFixing'));
+    const fixer = best.find((a) => a) || quick[0];
+    const fixList = iss.list.length ? iss.list : ['No automatic problems found: focus on proportions, missing details and realism.'];
+    for (const m of [fixer, best[1]].filter((a, k, arr) => a && arr.indexOf(a) === k).slice(0, 2)) {
+      if (myRun !== runId) return null;
+      try {
+        const text = await Promise.race([askAI(m, m3dPrompt(what, m3dBase(md), { plan, fix: fixList }), { retry: false, label: 'improving 3D…', effort: strong ? undefined : 'low' }), tooSlow((strong ? 120 : 90) * 1000)]);
+        const nd = m3dParse(text);
+        if (nd && nd.parts.length >= md.parts.length * 0.8 && m3dQuality(nd) >= m3dQuality(md) - 5) { nd.name = nd.name || md.name; md = nd; md.fixed = true; break; }
+        if (nd) break;   // a weaker version: keep the draft
+      } catch (e) { dbg('[killer] 3D fix', e); }
+    }
+  }
+  md.checks = m3dIssues(md).list.length;
+  md.drafts = got.length; md.planned = !!plan;
   md.id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   md.what = cap(what, 600);
   md.name = md.name || cap(what, 40);
@@ -698,15 +761,17 @@ async function m3dTurn(q, opts, d, myRun) {
   messages.push({ role: 'user', text: opts.show != null ? opts.show : q });
   const reqStart = useTotal(), t0 = Date.now();
   const msg = { role: 'killer', status: '', phase: '', final: '', q, show: opts.show, level: level().id, effort: curEffort(), t0 };
+  const lv3 = level().id;
+  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
   messages.push(msg); liveMsg = msg;
   msg.phase = msg.status = tx('m3dMaking');
   renderChat();
-  const md = await m3dMake(d.what, d.base, myRun);
+  const md = await m3dMake(d.what, d.base, myRun, msg);
   if (myRun !== runId || !md) { msg.status = myRun !== runId ? tx('stopped') : tx('m3dFail'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
   msg.m3d = md;
   msg.final = tx('m3dDone', { name: md.name, n: md.parts.length });
   msg._doneAt = Date.now(); msg.by = killerName();
-  msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart;
+  msg.secs = ((Date.now() - t0) / 1000).toFixed(1); msg.reqs = useTotal() - reqStart; if (typeof stepsDone === 'function') stepsDone(msg);
   liveMsg = null;
   saved.transcript = [...(saved.transcript || []), { q, a: `[3D model made: ${md.name}, ${md.parts.length} parts]` }].slice(-6);
   save();
@@ -776,6 +841,17 @@ document.addEventListener('click', async (e) => {
 (() => {   // words
   const L = ['en', 'zh', 'ms', 'id', 'es', 'pt', 'fr', 'de', 'ja', 'ko', 'ru', 'vi'];
   const W = {
+    m3dPlanning: ['🧊 Planning the parts and real sizes…', '🧊 正在规划部件和真实尺寸…', '🧊 Merancang bahagian dan saiz sebenar…', '🧊 Merencanakan bagian dan ukuran nyata…', '🧊 Planificando las piezas y los tamaños reales…', '🧊 Planejando as peças e os tamanhos reais…', '🧊 Planification des pièces et des tailles réelles…', '🧊 Plant die Teile und echten Größen…', '🧊 パーツと実寸を計画中…', '🧊 부품과 실제 크기를 계획하는 중…', '🧊 Планирование деталей и реальных размеров…', '🧊 Đang lên kế hoạch các phần và kích thước thật…'],
+    m3dChecking: ['🧊 Checking the drafts…', '🧊 正在检查草稿…', '🧊 Menyemak draf…', '🧊 Memeriksa draf…', '🧊 Revisando los borradores…', '🧊 Verificando os rascunhos…', '🧊 Vérification des brouillons…', '🧊 Prüft die Entwürfe…', '🧊 下書きをチェック中…', '🧊 초안 검사 중…', '🧊 Проверка черновиков…', '🧊 Đang kiểm tra các bản nháp…'],
+    m3dFixing: ['🧊 Improving the best draft…', '🧊 正在改进最好的草稿…', '🧊 Menambah baik draf terbaik…', '🧊 Menyempurnakan draf terbaik…', '🧊 Mejorando el mejor borrador…', '🧊 Melhorando o melhor rascunho…', '🧊 Amélioration du meilleur brouillon…', '🧊 Verbessert den besten Entwurf…', '🧊 最良の下書きを改良中…', '🧊 가장 좋은 초안을 개선하는 중…', '🧊 Улучшение лучшего черновика…', '🧊 Đang cải thiện bản nháp tốt nhất…'],
+    st_m3dplan: ['Planning the parts', '规划部件', 'Merancang bahagian', 'Merencanakan bagian', 'Planificar las piezas', 'Planejar as peças', 'Plan des pièces', 'Teile planen', 'パーツを計画', '부품 계획', 'План деталей', 'Lên kế hoạch các phần'],
+    st_m3dbuild: ['Building drafts', '搭建草稿', 'Membina draf', 'Membangun draf', 'Construir borradores', 'Construir rascunhos', 'Construction des brouillons', 'Entwürfe bauen', '下書きを作成', '초안 만들기', 'Сборка черновиков', 'Dựng bản nháp'],
+    st_m3dcheck: ['Checking the model', '检查模型', 'Menyemak model', 'Memeriksa model', 'Revisar el modelo', 'Verificar o modelo', 'Vérification du modèle', 'Modell prüfen', 'モデルをチェック', '모델 검사', 'Проверка модели', 'Kiểm tra mô hình'],
+    st_m3dfix: ['Improving the best draft', '改进最好的草稿', 'Menambah baik draf terbaik', 'Menyempurnakan draf terbaik', 'Mejorar el mejor borrador', 'Melhorar o melhor rascunho', 'Améliorer le meilleur brouillon', 'Besten Entwurf verbessern', '最良の下書きを改良', '가장 좋은 초안 개선', 'Улучшение лучшего черновика', 'Cải thiện bản nháp tốt nhất'],
+    st_t_m3dplan: ['Plan', '规划', 'Pelan', 'Rencana', 'Plan', 'Plano', 'Plan', 'Plan', '計画', '계획', 'План', 'Kế hoạch'],
+    st_t_m3dbuild: ['Drafts', '草稿', 'Draf', 'Draf', 'Borradores', 'Rascunhos', 'Brouillons', 'Entwürfe', '下書き', '초안', 'Черновики', 'Bản nháp'],
+    st_t_m3dcheck: ['Check', '检查', 'Semakan', 'Pemeriksaan', 'Revisión', 'Verificação', 'Vérification', 'Prüfung', 'チェック', '검사', 'Проверка', 'Kiểm tra'],
+    st_t_m3dfix: ['Improving', '改进', 'Penambahbaikan', 'Penyempurnaan', 'Mejora', 'Melhoria', 'Amélioration', 'Verbessern', '改良', '개선', 'Улучшение', 'Cải thiện'],
     crM3d: ['3D model', '3D 模型', 'Model 3D', 'Model 3D', 'Modelo 3D', 'Modelo 3D', 'Modèle 3D', '3D-Modell', '3Dモデル', '3D 모델', '3D-модель', 'Mô hình 3D'],
     m3dPh: ['Describe the 3D model…', '描述你想要的 3D 模型…', 'Terangkan model 3D…', 'Jelaskan model 3D…', 'Describe el modelo 3D…', 'Descreva o modelo 3D…', 'Décrivez le modèle 3D…', 'Beschreibe das 3D-Modell…', '3Dモデルを説明してください…', '3D 모델을 설명하세요…', 'Опишите 3D-модель…', 'Mô tả mô hình 3D…'],
     m3dMaking: ['🧊 Building your 3D model…', '🧊 正在搭建你的 3D 模型…', '🧊 Membina model 3D anda…', '🧊 Membangun model 3D Anda…', '🧊 Construyendo tu modelo 3D…', '🧊 Construindo seu modelo 3D…', '🧊 Construction de votre modèle 3D…', '🧊 Dein 3D-Modell wird gebaut…', '🧊 3Dモデルを作成中…', '🧊 3D 모델을 만드는 중…', '🧊 Собираю 3D-модель…', '🧊 Đang dựng mô hình 3D…'],

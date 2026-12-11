@@ -28,12 +28,12 @@ or **Settings → Killer model**. Each level has its own colour and icon, and ea
 
 | Level | Best for | How it works | Time |
 |---|---|---|---|
-| 💨 **Killer 2.1 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing and knows the Roblox rules. | often under 1 s |
-| 🚀 **Killer 2.1 Sonic Supra** | strong answers, about twice as fast as Astra | Three expert drafts written at the same time and compared, disagreements worked out, maths solved twice, a hard check and two fact-checkers. No extra-deep thinking. About 20–25 requests (10–12%). | about 15–45 s |
-| ⚡ **Killer 2.0 Flash** | quick answers | The 3 quickest models answer and the fastest one mixes them, word by word. When they disagree, a quick check fixes the answer. About 2%. | about 4–10 s |
-| 💎 **Killer 2.0 Pro** | everyday use | The 4 best models answer while a quick model plans what a complete answer needs; they are mixed into one answer you can read as it is written, then checked against the plan. About 3%. | about 12–35 s |
+| 💨 **Killer 2.2 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing. Told to give the answer first, exactly right, and to work maths out step by step. | often under 1 s |
+| 🚀 **Killer 2.2 Sonic Supra** | strong answers, about twice as fast as Astra | Three expert drafts written at the same time and compared, disagreements worked out, maths solved three ways, a hard check and two fact-checkers. No extra-deep thinking. About 20–26 requests (10–13%). | about 15–45 s |
+| ⚡ **Killer 2.1 Flash** | quick answers | The 4 quickest models answer and the fastest one mixes them, word by word. Maths is solved a second time, and when anything disagrees a quick, sharp check fixes the answer. About 2–4%. | about 5–12 s |
+| 💎 **Killer 2.1 Pro** | everyday use | The 5 best models answer while a quick model plans the answer. Two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts, and a sharp check fixes it against the plan. About 5–7%. | about 15–40 s |
 | ✦ **Killer 2.0 Astra** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 24–30 requests (12–15%). | usually 1.5–3 min (at most about 4) |
-| 🛡 **Killer NoMistake 1.1** | fewest mistakes | Everything Astra does, checked twice, then two independent fact-checkers redo every fact, number and line of code. | about 3–8 min |
+| 🛡 **Killer NoMistake 1.2** | fewest mistakes | Everything Astra 2.0 does (three deep drafts, maths solved three ways), checked twice, then three independent fact-checkers redo every fact, number and line of code. About 13–17%. | about 3–8 min |
 
 Times depend on how busy the free servers are.
 
@@ -124,6 +124,15 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Every level upgraded (2.53):**
+- **Sonic 2.2:** still one request and the first word in under 1 s. The model is now told to give the answer first, get it exactly right, and work maths and logic out step by step.
+- **Flash 2.1:** 4 models instead of 3. For maths, logic and puzzles another model solves the problem again from scratch, and the quick check is sharper. About 2–4%, 5–12 s.
+- **Pro 2.1:** 5 models instead of 4, two strong models each write a full draft at the same time, maths is solved a second time, a fact-checker re-checks the key facts and numbers (during the check, so it adds little time), and the check is sharper. About 5–7%, 15–40 s.
+- **Sonic Supra 2.2:** a second separate maths solver, so maths is solved three ways like Astra. Still no extra-deep thinking.
+- **NoMistake 1.2:** gets Astra 2.0's tools: three deep expert drafts, maths solved three ways, a sharper check that always runs twice, and three fact-checkers instead of two. About 13–17%, 3–8 min.
+- Only Astra and NoMistake let the separate maths solver think extra deep; on the faster levels it answers at normal speed.
+- Astra 2.0 was upgraded in 2.51 and is unchanged.
 
 **Fixed: the answer was ready but Killer kept working (2.52):**
 - Code and file answers give every check a long wait, so when a checking model got stuck the turn could keep going for many minutes after the code was already written.

@@ -1,0 +1,40 @@
+# Killer on phones: publishes the extension folder as a web app on GitHub Pages.
+# Once: Settings -> Pages -> Source: GitHub Actions. Then every push to main updates https://<you>.github.io/<repo>/
+name: Killer web app
+
+on:
+  push:
+    branches: [main]
+    paths: ['extension/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site
+        run: |
+          mkdir site
+          # only what the web app uses: no extension background page, popup or manifest.json
+          cp extension/killer*.js extension/killer.html extension/killer.webmanifest extension/sw.js extension/preview.* site/
+          cp -r extension/icons site/
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=killer.html"><link rel="canonical" href="killer.html"><title>Killer</title><a href="killer.html">Open Killer</a>\n' > site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

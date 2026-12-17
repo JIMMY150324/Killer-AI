@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#07080b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Killer">
+<link rel="manifest" href="killer.webmanifest">
+<link rel="apple-touch-icon" href="icons/killer-180.png">
 <title>Killer</title>
 <link rel="icon" href="icons/killer-32.png" sizes="32x32">
 <link rel="icon" href="icons/killer.svg" type="image/svg+xml">
@@ -1196,6 +1203,52 @@
   .effmenu .ebars{height:14px}.effmenu .ebars i{width:3px}
   body.linux .effmenu .effopt{border-radius:0}
   body.linux .ebars i{border-radius:0}
+
+  /* ================= 2.54 phones and touch screens ================= */
+  .top [hidden]{display:none!important}
+  @media (max-width:760px){
+    html,body{height:var(--vvh,100dvh);overscroll-behavior:none;overflow:hidden}
+    body{height:var(--vvh,100dvh);-webkit-tap-highlight-color:transparent}
+    button,.chat,.lvcard,summary{touch-action:manipulation}
+    /* notches and the home bar */
+    .top{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));gap:6px}
+    form{padding:6px calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+    aside{width:min(320px,86vw);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left)}
+    /* the open sidebar dims the chat; tapping the dimmed part closes it */
+    main::after{content:"";position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+    body.mopen main::after{opacity:1;pointer-events:auto}
+    /* top bar: icons only, so everything fits */
+    #exportChat>span,#newChatTop>span,#openApp>span{display:none}
+    .top .pill,.top .iconbtn{min-width:38px;min-height:38px;justify-content:center}
+    .killerpill{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    /* composer: 16px text so iPhone doesn't zoom in, bigger buttons, nothing cut off */
+    #q,body.codemode #q{font-size:16px}
+    #q:focus-visible{outline:none}
+    .ctools{gap:3px;flex-wrap:nowrap;min-width:0}
+    .codechip .cdcaret,.lvchip .cdcaret{display:none}
+    .usechip{display:none}
+    .send{width:40px;height:40px;flex:none}
+    .attach{min-width:34px;min-height:34px}
+    .lvchip,.codechip{padding-left:8px;padding-right:8px}
+    .addmenu{min-width:min(260px,calc(100vw - 32px));max-height:min(320px,45dvh)}
+    .hint{display:none}
+    /* windows (settings, plugins, Studio) fill the screen */
+    .modal{padding:0;place-items:stretch}
+    .mbox,.setbox{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom));overflow:auto}
+    .setbox{padding-left:0;padding-right:0;overflow:hidden}
+    .pseg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+    .pseg::-webkit-scrollbar,.settabs::-webkit-scrollbar{display:none}
+    .sacts{grid-template-columns:1fr}
+    /* menus and popovers stay on screen */
+    .levelmenu,.usepop{max-width:calc(100vw - 16px)}
+    .msg .bubble,.ans{overflow-wrap:anywhere}
+    .ans pre{max-width:100%;overflow-x:auto}
+    .ans table{display:block;overflow-x:auto}
+  }
+  /* touch screens: no keyboard shortcut hints */
+  @media (hover:none){
+    kbd,.newbtn kbd,#hintKeys{display:none!important}
+  }
 </style>
 </head>
 <body>
@@ -1377,6 +1430,7 @@
     </div>
   </div>
 </div>
+<script src="killer-mobile.js"></script>
 <script src="killer-i18n.js"></script>
 <script src="killer-i18n-more.js"></script>
 <script src="killer.js"></script>

@@ -19,6 +19,9 @@ For Roblox Studio (optional):
 As an app (optional): press **⧉ App** in Killer's top bar for a window of its own, or double-click `Install Killer App.bat`
 for a desktop and Start menu shortcut.
 
+On your phone (Android or iPhone): open the Killer web app (see **Killer on your phone** below), then
+**Add to Home Screen**. It opens full screen like an app.
+
 To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
 
 ## The six levels
@@ -124,6 +127,22 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Killer on your phone (2.54):**
+Phones can't run browser extensions, so the same Killer page also runs as a web app you can install.
+- **Open it:** the `Killer web app` workflow publishes the `extension` folder on GitHub Pages. Once, in the repository:
+  **Settings → Pages → Source: GitHub Actions**. After the next push to `main`, Killer is at
+  `https://<your-name>.github.io/Killer-AI/`. Open that address in Chrome (Android) or Safari (iPhone).
+- **Install it:** Chrome menu **⋮ → Add to Home screen / Install app**, or Safari **Share → Add to Home Screen**. It gets
+  the Killer icon and opens full screen, without the browser bar. Killer's own files are kept on the phone, so it opens
+  instantly, even offline (answers still need the internet).
+- **Made for touch:** the sidebar slides in from ☰ and closes when you tap outside it, the top bar shows icons only, the
+  chat box stays above the keyboard and clear of the notch and home bar, typing doesn't zoom the page on iPhone,
+  Settings and other windows fill the screen, and long code and tables scroll sideways instead of widening the page.
+- **Your data:** chats and settings are saved in the phone's browser (not synced with the extension on your computer).
+- **Not on phones:** Roblox Studio (▶ Studio needs the bridge on your computer; copy the script instead) and plugins that
+  send files to an app on `localhost`. Everything else (all six levels, pictures, videos, 3D, web search, files) works.
+- Also fixed: the chat list could be drawn before your chats were loaded, which stopped the effort menu from being set up.
 
 **Every level upgraded (2.53):**
 - **Sonic 2.2:** still one request and the first word in under 1 s. The model is now told to give the answer first, get it exactly right, and work maths and logic out step by step.

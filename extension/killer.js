@@ -119,6 +119,7 @@ const THING_WORDS = /\b(websites?|webpages?|web pages?|landing pages?|pages?|app
 const NAMED_FILE = /\b[\w-]+\.(html?|css|js|ts|tsx|jsx|py|lua|luau|json|svg|csv|md|sh|ps1|java|cs|cpp|go|rs|php)\b/i;
 const isFileAsk = (q) => NAMED_FILE.test(q) || (MAKE_WORDS.test(q) && THING_WORDS.test(q));
 let fileTurn = false;
+let turnDiff = 2;   // 2.63: how hard this turn's question is (see qDifficulty)
 const solo = () => true;   // Killer only: the free AIs behind it are never shown
 // Killer's levels. Every level mixes answers; higher levels mix more models and wait for slower, more careful ones.
 const KILLER_VER = '1.0';
@@ -153,17 +154,17 @@ const ENGINES = {
 };
 // 3.1: four levels, lowest to highest: V, R, M, T. Each answers anything; code, 3D models and pictures are in their own menus.
 // T: everything Astra does, NoMistake's full fact-check, a fourth deep expert draft and the 5 strongest models thinking extra deep.
-ENGINES.t = { ...ENGINES.astra, id: 't', selfCheck: true, verify: true, verifyN: 3, verifyTwo: true, deepTop: 5, drafts: 4, alt3Wait: 25, alt4Wait: 25, grace: 12, mixWait: 70, maxLat: 70, mixCap: 120, settleWait: 45, reviewWait: 60, verifyWait: 80, fixWait: 80 };
+ENGINES.t = { ...ENGINES.astra, id: 't', selfCheck: true, topDrafts: true, verify: true, verifyN: 3, verifyTwo: true, deepTop: 5, drafts: 4, alt3Wait: 25, alt4Wait: 25, grace: 12, mixWait: 70, maxLat: 70, mixCap: 120, settleWait: 45, reviewWait: 60, verifyWait: 80, fixWait: 80 };
 const LEVELS = {
   v: { ...ENGINES.sonic, id: 'v', head: '', look: 'sonic', ver: '1.0', name: 'Killer V 1.0', short: 'V', tag: 'Instant', icon: LV_ICONS.sonic, mode: 'auto', effort: 'low', desc: '' },
   r: { ...ENGINES.pro, id: 'r', head: '', look: 'pro', ver: '1.0', name: 'Killer R 1.0', short: 'R', tag: 'Everyday', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
-  m: { ...ENGINES.supra, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
+  m: { ...ENGINES.supra, selfCheck: true, mixHigh: true, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
   t: { ...ENGINES.t, id: 't', head: '', look: 'astra', ver: '1.0', name: 'Killer T 1.0', short: 'T', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.r;
 // one short line per level for the level menu (the full description is its tooltip)
 const LV_SHORT = { sonic: 'Instant 2.2. Under 1 s, answer first, maths worked out. Uses about 1%.', supra: 'Fast: three expert drafts compared, maths solved 3 ways, two fact-checkers. 15–45 s, about 11%.', flash: 'Fastest mix, maths solved twice, checked when unsure. 5–12 s, about 3%.', pro: 'Everyday. Two drafts, maths solved twice, facts re-checked. 15–40 s, about 6%.', astra: 'Strongest. Three deep expert drafts, maths solved 3 ways, checked twice, three fact-checkers. 1.5–3 min, about 13%.', nomistake: "Fewest mistakes. Three deep drafts, maths solved 3 ways, checked twice, three fact-checkers. 3–8 min." };
-const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };
+const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; if (solo() && busy && typeof adaptLevel === 'function') L = adaptLevel(L, turnDiff); return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };   // 2.63: adapted to how hard the question is
 const killerName = () => (solo() ? level().name : 'Killer');
 
 // Effort: how hard the models think. Each level has its own choice (saved), starting from the level's default.
@@ -794,12 +795,37 @@ function mixerOrder(good) {
 // Astra 1.4+: a plan of what a perfect answer needs (written while the models answer) and the worked-out verdicts on
 // every point where the answers disagreed. The mixer writes from them and the checker checks against them.
 let turnPlan = '', turnVerdicts = '', turnAlt = '', turnSolve = '';   // 2.47 turnSolve: Astra's from-scratch solution   // 2.43 turnAlt: Supra's second expert draft, for the checker
+// 2.63: how hard the question is (1 easy, 2 normal, 3 hard, 4 very hard), guessed from the words alone (no request).
+// Easy questions get a lighter, quicker version of the level; hard ones get more drafts, deeper thinking and more checks.
+function qDifficulty(q, file) {
+  q = String(q || '').trim();
+  const words = q.split(/\s+/).length, maths = solveWorth(q);
+  const code = /```|\b(?:code|script|function|class|bug|error|exception|compile|regex|sql|api|algorithm|luau?|python|javascript|typescript|java|c\+\+|rust|html|css)\b/i.test(q);
+  const deep = /\b(?:prove|proof|derive|olympiad|competition|rigorous|optimi[sz]e|complexity|edge cases?|step[- ]by[- ]step|integral|differential|eigen|theorem|lemma|counterexample|trade-?offs?|architecture|design (?:a|the)|from scratch)\b/i.test(q);
+  const multi = (q.match(/\?/g) || []).length >= 2 || /\b(?:and then|after that|also|then)\b/i.test(q) && words > 25;
+  const why = /\b(?:why|how does|how do|explain|compare|analy[sz]e|evaluate|pros and cons|difference between)\b/i.test(q);
+  if (isSmallTalk(q)) return 1;
+  if (file) return deep || words > 60 ? 4 : 3;
+  let d = 2;
+  if (words <= 8 && !maths && !code && !deep && !why) d = 1;   // a short look-up: "capital of France", "who wrote Hamlet"
+  if (maths || code || (why && words > 25) || multi) d = 3;
+  if (deep || (maths && (words > 45 || (q.match(/\d+/g) || []).length >= 6)) || (code && words > 80)) d = 4;
+  return d;
+}
+function adaptLevel(L, d) {
+  if (!L || L.race || !d || d === 2) return L;
+  if (d === 1) return { ...L, dualMix: false, drafts: 0, blindSolve: false, solveTwo: false, verify: L.verify ? 'light' : L.verify, verifyN: 1, verifyTwo: false, review2: false, review2Always: false, deepTop: 0, deepMix: false, compare: false, settle: false, plan: false, topDrafts: false, maxAsk: Math.min(L.maxAsk || 5, 5), core: L.core ? 1 : 0, grace: Math.min(L.grace || 3, 3), mixWait: Math.min(L.mixWait || 20, 20), easy: true };
+  const hard = { ...L, dualMix: true, drafts: Math.max(L.drafts || 0, 3), topDrafts: true, blindSolve: true, deepMix: true, deepTop: Math.max(L.deepTop || 0, 2), review: L.review === 'quick' ? true : L.review, review2: true, selfCheck: true, compare: true, settle: true, plan: true, planSimple: false, agreeSkip: false,
+    mixCap: Math.max(L.mixCap || 40, 70), mixWait: Math.max(L.mixWait || 18, 35), altWait: Math.max(L.altWait || 10, 20), alt3Wait: Math.max(L.alt3Wait || 2, 20), alt4Wait: Math.max(L.alt4Wait || 2, 20), reviewWait: Math.max(L.reviewWait || 20, 45) };
+  if (d === 3) return hard;
+  return { ...hard, solveTwo: true, review2Always: true, verify: L.verify || 'light', verifyN: Math.max(L.verifyN || 1, 2), verifyTwo: true, earlyVerify: true, deepTop: Math.max(L.deepTop || 0, 3), drafts: Math.max(L.drafts || 0, 3), mixCap: Math.max(L.mixCap || 40, 100), mixWait: Math.max(L.mixWait || 18, 50) };
+}
 // 2.47 Astra 1.9: questions with one right answer (maths, logic, puzzles, counting) are solved again from scratch
 const solveWorth = (q) => { q = String(q || ''); return !isSmallTalk(q) && q.length < 4000 && (/\d\s*[-+*/×÷^=<>%]\s*\(?\d|\b(?:solve|calculate|compute|evaluate|simplify|prove|derive|integral|derivative|equation|probability|how many|how much|what is the (?:value|sum|product|remainder)|puzzle|riddle|logic|minimum|maximum|optimal)\b|[计算求解证明概率多少几]|\b(?:kira|berapa|hitung)\b/i.test(q)); };
 const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If a final result differs from the draft's, do not just pick one or follow the majority: work the problem out yourself step by step and keep whichever is right. If they agree, use them as a check.)` : '');
 async function blindSolve(q, good, which = 0) {   // 2.51: which = 1 for a second, separate solver (Astra 2.0)
   const ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text));   // only models that just answered (so they work right now)
-  const from = level().drafts >= 3 ? level().drafts : 2, m = which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // not one of the models already writing a draft
+  const from = level().drafts >= 3 ? level().drafts : 2, m = level().topDrafts ? ok[0] : which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // 2.63: hard questions: the strongest model solves it again too   // not one of the models already writing a draft
   if (which && !m) return null;
   if (!m) return null;
   try {
@@ -871,10 +897,11 @@ async function settlePoints(q, good, pts, msg, myRun) {
 
 // 2.43 Supra: the second-strongest mixer writes its own version quietly, alongside the main one
 async function altMix(q, good, msg, myRun, pts, idx = 1) {   // 2.50: idx 1 = the 2nd draft, 2 = the 3rd (Supra)
-  const L = level(), m = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text))[idx];
+  const L = level(), ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text)), m = L.topDrafts ? ok[0] : ok[idx];   // 2.63: hard questions: every draft by the strongest model
   if (!m) return null;
+  const angle = L.topDrafts ? ['', '\n\n(Write your own version independently: re-derive every number and fact yourself, and organise it differently from the obvious first draft.)', '\n\n(Write your own version independently: start from the hardest part of the request and work outwards, checking each step.)', '\n\n(Write your own version independently: first list what could go wrong or be misread in this request, then answer it carefully.)'][Math.min(idx, 3)] : '';
   try {
-    const text = await Promise.race([askAI(m, mixPrompt(q, good, Math.max(SPEEDS[saved.speed].read, 2500), pts), { retry: false, label: 'mixing (2nd draft)…', effort: L.deepMix && curEffort() === baseLevel().effort ? 'xhigh' : undefined }), tooSlow((L.mixCap || 60) * 1000 * effScale())]);
+    const text = await Promise.race([askAI(m, mixPrompt(q, good, Math.max(SPEEDS[saved.speed].read, 2500), pts) + angle, { retry: false, label: 'mixing (2nd draft)…', effort: L.deepMix && curEffort() === baseLevel().effort ? 'xhigh' : L.mixHigh && curEffort() === baseLevel().effort ? 'high' : undefined }), tooSlow((L.mixCap || 60) * 1000 * effScale())]);
     if (myRun !== runId || !text || isJunk(text) || text.trim().length <= 20) return null;
     return { text, by: m };
   } catch (e) { dbg('[killer] 2nd draft', m.id, errText(e)); return null; }
@@ -893,7 +920,7 @@ async function combineAll(q, good, msg, myRun, pts) {
     try {
       // Astra 1.3: the mixed draft shows up word by word while it is written
       const onDelta = solo() && L.liveDraft ? (t) => { if (myRun !== runId) return; if (!msg.firstMs && msg.t0) msg.firstMs = Date.now() - msg.t0; msg.stream = asKiller(t); msg.drafting = true; liveDraw(msg); } : null;
-      const text = await Promise.race([askAI(m, mixPrompt(q, good, read, pts), { retry: false, label: 'mixing…', onDelta, effort: L.deepMix && curEffort() === baseLevel().effort ? 'xhigh' : undefined }), tooSlow(wait)]);
+      const text = await Promise.race([askAI(m, mixPrompt(q, good, read, pts), { retry: false, label: 'mixing…', onDelta, effort: L.deepMix && curEffort() === baseLevel().effort ? 'xhigh' : L.mixHigh && curEffort() === baseLevel().effort ? 'high' : undefined }), tooSlow(wait)]);
       if (myRun !== runId) return null;
       if (text && !isJunk(text) && text.trim().length > 20) { setStatus(m.id, 'ok', '🧪 mixed'); return { text, by: m }; }
       setStatus(m.id, 'err', 'mix: bad answer');
@@ -1012,7 +1039,7 @@ async function reviewAnswer(q, draft, mixer, good, msg, myRun, pts, skip = null,
     .sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000)));
   if (quick) order = order.slice().sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000));   // the fastest checker
   let wait = (fileTurn ? (quick ? 60 : 150) : (level().reviewWait || 75)) * 1000 * effScale();
-  if (solo() && level().selfCheck && mixer && mixer.top && !second) order = [mixer, ...order];   // 2.62 T: the strongest model checks its own draft first, then another model
+  if (solo() && level().selfCheck && mixer && !second && (mixer.top || mixer === mixerOrder(good).filter((a) => isApi(a) && !a.noJudge)[0])) order = [mixer, ...order];   // 2.62 T: the strongest model checks its own draft first, then another model
   for (const m of order.slice(0, quick ? 1 : 2)) {
     if (myRun !== runId) return null;
     if (msg._checkUntil) { const left = msg._checkUntil - Date.now(); if (left < 4000) return null; wait = Math.min(wait, left); }   // 2.52: out of checking time
@@ -1177,6 +1204,7 @@ async function turn(q, opts = {}) {
     save(); renderChat();
     return;
   }
+  turnDiff = solo() ? qDifficulty(q, fileTurn) : 2;   // 2.63
   const tiny = solo() && !fileTurn && !hasFiles && !webWant && !level().race && isSmallTalk(q);   // small talk: one quick reply
   const raceNow = solo() && (level().race || tiny);
   const fresh = !(saved.transcript || []).length;
@@ -1201,7 +1229,7 @@ async function turn(q, opts = {}) {
   const reqStart = useTotal();
   const msg = { role: 'killer', status: '', phase: mix ? `🧪 Mixing ${team.length} models…` : `Asking ${team.length} AIs…`, final: '', q, show: opts.show, files: opts.files, fixDepth: opts.fixDepth || 0, level: solo() ? level().id : undefined, effort: solo() ? curEffort() : undefined, code: codeMode() || undefined, ultra: ultraCode() || undefined, asked: team.map((a) => a.id), t0: Date.now(), quick: tiny || undefined, fresh };
   for (const a of team) status[a.id] = { cls: 'run', text: 'waiting…' };
-  msg._reqStart = reqStart;
+  msg._reqStart = reqStart; msg.diff = turnDiff;
   messages.push(msg);
   liveMsg = msg;
   if (raceNow && !webWant) setTimeout(() => { if (messages.includes(msg)) renderChat(); }, 0);   // Sonic 2.1: the request goes out first, then the screen is drawn
@@ -1364,7 +1392,7 @@ async function turn(q, opts = {}) {
       }
     }
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
-    if (res && solo()) { msg._res = res; msg._checkUntil = Date.now() + (CHECK_BUDGET[level().id] || 120) * (fileTurn ? 1.5 : 1) * 1000 * effScale(); }   // 2.52: the checks after the draft have one time limit in all
+    if (res && solo()) { msg._res = res; msg._checkUntil = Date.now() + (CHECK_BUDGET[level().id] || 120) * (fileTurn ? 1.5 : 1) * (turnDiff >= 3 ? 1.5 : 1) * 1000 * effScale(); }   // 2.52: the checks after the draft have one time limit in all
     const early = res && solo() && level().verify && level().earlyVerify && level().review && !fileTurn ? verifyStart(q, res, good, msg) : undefined;   // 2.45 Astra 1.8
     if (res && solo() && level().review && !(msg.agreed = level().review === 'quick' && !fileTurn && answersAgree(q, good))) {
       if (level().liveDraft) { msg.stream = asKiller(res.text); msg.drafting = false; }   // the draft stays on screen while it is checked
@@ -2156,7 +2184,7 @@ function progressHtml(m) {
 // 2.46: under the thinking animation, a step track: what Killer is doing now and what it does next
 function stepsFor(m) {
   if (m.steps) return m.steps;   // 2.49: a turn with its own steps (3D models)
-  const L = LEVELS[m.level] || level();
+  const L = adaptLevel(LEVELS[m.level] || level(), m.diff);
   if (L.race) return ['ask', 'answer'];
   const s = ['ask'];
   if (L.compare) s.push('compare');
@@ -2223,7 +2251,7 @@ function stepTimesHtml(m) {
   return parts.length > 1 ? `<span class="sttimes">⏱ ${esc(parts.join(' · '))}</span>` : '';
 }
 function stepsHtml(m) {
-  const L = LEVELS[m.level] || level(), list = stepsFor(m);
+  const L = adaptLevel(LEVELS[m.level] || level(), m.diff), list = stepsFor(m);
   let cur = m.step || 'ask';
   if (cur === 'mix' && list.includes('dual')) cur = 'dual';
   if (cur === 'mix' && list.includes('tri')) cur = 'tri';
@@ -2242,7 +2270,7 @@ function stepsHtml(m) {
   const left = timeLeft(m, list, i);
   const fin = m._res && m._res.text && !m.final && !m.steps;
   const sig = `${m.level}|${i}|${now}|${nx}|${!!left}|${fin}`;
-  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span>${left ? `<span class="tsleft">⏳ ${esc(left)}</span>` : ''}${fin ? `<button type="button" class="tsfin" data-finishnow="${messages.indexOf(m)}" title="${esc(tx('finishNowT'))}">✓ ${esc(tx('finishNow'))}</button>` : ''}</div>`;
+  return `<div class="tsteps" data-sig="${esc(sig)}"><span class="tsdots" aria-hidden="true">${dots}</span><span class="tsnow"><b>${esc(tx('st_now'))}</b> ${esc(now)}</span>${next}<span class="tsn">${i + 1}/${list.length}</span>${m.diff && !L.race ? `<span class="tsdiff d${m.diff}">${esc(tx('qd' + m.diff))}</span>` : ''}${left ? `<span class="tsleft">⏳ ${esc(left)}</span>` : ''}${fin ? `<button type="button" class="tsfin" data-finishnow="${messages.indexOf(m)}" title="${esc(tx('finishNowT'))}">✓ ${esc(tx('finishNow'))}</button>` : ''}</div>`;
 }
 
 // The thinking animation: the level's own icon moves, and the word changes every few seconds.
@@ -2872,7 +2900,7 @@ function renderLevel() {
     if (x && !b.dataset.drawn) { b.innerHTML = `<span class="lvi lv-${x.id}">${x.icon}</span>${esc(x.short)}`; b.dataset.drawn = '1'; }
     b.classList.toggle('on', b.dataset.level === L.id);
   }
-  $('levelNote').textContent = L.desc + (['m', 't'].includes(L.id) && !saved.keys[_h('Z2VtaW5pLWFwaQ==')] ? '\n\n💡 ' + tx('keyBoost') : '');   // 2.62
+  $('levelNote').textContent = L.desc + (L.race ? '' : '\n\n🎯 ' + tx('diffNote')) + (['m', 't'].includes(L.id) && !saved.keys[_h('Z2VtaW5pLWFwaQ==')] ? '\n\n💡 ' + tx('keyBoost') : '');   // 2.62
   $('levelMenu').innerHTML = Object.values(LEVELS).map((x) => `<button type="button" class="lvopt${x.id === L.id ? ' cur' : ''}" data-level="${x.id}" title="${esc(x.desc)}">
       <span class="lvi lvtile lv-${x.id}">${x.icon}</span><span class="lvt"><b>${esc(x.name)}</b><small>${esc(LV_SHORT[x.id] || x.tag)}</small></span><span class="ck">${x.id === L.id ? '✓' : ''}</span></button>`).join('');
 }

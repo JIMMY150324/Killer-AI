@@ -132,6 +132,13 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Killer sees how hard each question is (2.63):**
+- Before answering, Killer guesses from the words alone (no extra request) whether a question is **easy**, **normal**, **hard** or **very hard**, and shows it as a coloured chip on the step track.
+- **Easy** (greetings, short look-ups like "capital of France?", a short poem): a light, quick version of the level — fewer models, one draft, one check. On M and T that is about 8 requests instead of about 24.
+- **Hard** (maths, logic, code, long "why/explain/compare" questions): more drafts, all written by the strongest model, the maths solved again by the strongest model, deeper thinking, and two checks (the strongest model checks its own draft first, then another one).
+- **Very hard** (proofs, competition maths, big code tasks): as hard, plus maths solved twice more, an extra check every time and more fact-checkers. On R a very hard question gets about the same work as M.
+- V stays instant. M's writer now always thinks hard; T writes all four drafts with the strongest model even on normal questions.
+
 **M and T much stronger with one free key (2.62):**
 - In the sidebar under **With a free key**, the first entry now uses the strongest model its free key gives (about 51 on the public intelligence index when it thinks hard, against about 32 for the best no-key model). Click **+ key**, get the free key from the link it shows, and paste it. The key stays in this browser only.
 - With the key, it is first in Killer's strength order: it writes the final answer on R, M and T, thinking hard on M and T. On T it also checks its own draft first, then another model checks it again. That uses about 2 of the key's free requests per answer on R and M, 3 on T.

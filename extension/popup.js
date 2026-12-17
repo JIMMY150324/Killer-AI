@@ -32,6 +32,7 @@ $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pair').
 $('unpair').onclick = async () => { await send({ type: 'unpair' }); $('msg').textContent = 'Unpaired.'; refresh(); };
 
 $('killer').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('killer.html') });
+$('killerPhone').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('killer.html#phone') });
 $('killerApp').onclick = async () => { const r = await send({ type: 'openApp' }); if (r.ok) window.close(); else $('msg').textContent = r.error || 'Could not open the app window.'; };
 
 refresh();

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "StudioRelay",
-  "version": "2.54.0",
-  "description": "Killer: one free AI model (Sonic 2.1, Sonic 2.1 Supra, Flash 2.0, Pro 2.0, Astra 2.0, NoMistake 1.1) for questions, web search, code, pictures, videos, files and Roblox Studio. No key, no sign-in.",
+  "name": "Killer.ai",
+  "short_name": "Killer.ai",
+  "version": "2.57.0",
+  "description": "Killer.ai: one free AI for questions, code, web search, pictures, videos, files and Roblox Studio. No key, no sign-in.",
   "permissions": [
     "storage",
     "unlimitedStorage"
@@ -18,7 +19,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Killer",
+    "default_title": "Killer.ai",
     "default_icon": {
       "16": "icons/killer-16.png",
       "32": "icons/killer-32.png",

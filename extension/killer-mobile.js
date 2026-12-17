@@ -20,6 +20,11 @@
     vv.addEventListener('resize', fit); fit();
   }
 
+  // install prompt (Android Chrome, Edge, Samsung Internet): it can fire before the page is ready, so keep it for killer-install.js
+  window.__kInstall = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__kInstall = e; dispatchEvent(new Event('k-installable')); });
+  addEventListener('appinstalled', () => { window.__kInstall = null; dispatchEvent(new Event('k-installed')); });
+
   const isExt = location.protocol === 'chrome-extension:' || location.protocol === 'moz-extension:';
   if (isExt) return;
   document.documentElement.classList.add('web');

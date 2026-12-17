@@ -53,7 +53,10 @@ if dump | grep -q "391"; then echo "OK: reopened with the chat kept"; else echo 
 step "crashes and JavaScript errors"
 alive
 adb logcat -d > "$OUT/logcat.txt"
-if grep -E "FATAL EXCEPTION|AndroidRuntime: .*Exception" "$OUT/logcat.txt" | head -5; then echo "FAIL: the app crashed"; fail=1; else echo "OK: no crash"; fi
+# a crash of Killer itself: AndroidRuntime prints "Process: ai.killer.app" under FATAL EXCEPTION
+CR=$(grep -A3 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -B1 -A2 "Process: $PKG" | head -8)
+if [ -n "$CR" ]; then echo "$CR"; echo "FAIL: the app crashed"; fail=1; else echo "OK: no crash"; fi
+grep -c "FATAL EXCEPTION" "$OUT/logcat.txt" | xargs -I{} echo "    (crashes of any app in the log: {})"
 JS=$(grep -E "Capacitor/Console.*(Uncaught|TypeError|ReferenceError|SyntaxError)" "$OUT/logcat.txt" | head -10)
 if [ -n "$JS" ]; then echo "$JS"; echo "FAIL: JavaScript errors"; fail=1; else echo "OK: no JavaScript errors"; fi
 grep -E "Capacitor/Console" "$OUT/logcat.txt" | grep -viE "verbose|debug" | head -15

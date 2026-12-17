@@ -1249,6 +1249,29 @@
   @media (hover:none){
     kbd,.newbtn kbd,#hintKeys{display:none!important}
   }
+
+  /* ================= 2.57 Killer.ai on your phone: QR code and install ================= */
+  #phoneBtn[hidden]{display:none}
+  @media (max-width:760px){#phoneDlg .phbox{height:auto;align-self:end;border-radius:24px 24px 0 0;border-top:1px solid var(--line2);padding-top:22px}}
+  .phbox{text-align:center;width:min(420px,100%)}
+  .phbox h3{margin:0 0 12px;font-family:var(--display)}
+  .phqr{width:220px;height:220px;margin:4px auto 10px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .phqr svg{width:100%;height:100%;display:block}
+  .phscan,.phthen{color:var(--dim);font-size:13.5px;margin:6px 0}
+  .phurl{display:flex;align-items:center;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+  .phurl code{background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font-size:12.5px;overflow-wrap:anywhere}
+  .phhow{text-align:left;margin:6px 0 4px;padding-left:20px;color:var(--dim);font-size:13.5px;line-height:1.55}
+  .phhow li{margin:6px 0}.phhow b,.phsteps b{color:var(--text)}
+  .phsteps p{font-size:15px;line-height:1.6;color:var(--dim)}
+  .phsteps .phinst{font-size:16px;padding:12px 22px;margin:8px auto}
+  .shr{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:6px;background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue);font-size:.85em;vertical-align:-.15em}
+  .phbox .mbtns{justify-content:center}
+  #instBar{display:flex;align-items:center;gap:10px;margin:2px 10px 6px;padding:8px 8px 8px 10px;border-radius:16px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px;line-height:1.35;color:var(--dim);position:relative;z-index:6}
+  #instBar[hidden]{display:none}
+  #instBar img{width:34px;height:34px;border-radius:9px;flex:none}
+  #instBar span{flex:1;min-width:0}
+  #instBar .ibgo{flex:none;border:0;border-radius:12px;padding:8px 14px;font-weight:600;color:#fff;background:var(--brand);box-shadow:0 6px 16px rgba(212,18,58,.3)}
+  #instBar .ibx{flex:none;background:none;border:0;color:var(--faint);width:30px;height:30px;border-radius:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1438,5 +1461,6 @@
 <script src="killer-3d.js"></script>
 <script src="killer-app.js"></script>
 <script src="killer-frank.js"></script>
+<script src="killer-install.js"></script>
 </body>
 </html>

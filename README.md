@@ -128,6 +128,16 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Easy to put on your phone (2.57):**
+- **📱 on your computer:** press 📱 in Killer's top bar (or **📱 Killer.ai on your phone** in the toolbar popup). A QR code
+  appears: point your phone's camera at it and tap the link. No typing.
+- **Install bar on your phone:** Killer.ai shows "Install Killer.ai on this phone". On Android tap **Install** (one tap,
+  Chrome asks once). On iPhone tap **How** for the two taps: **Share ⬆**, then **Add to Home Screen**. ✕ hides the bar
+  for two weeks; 📱 in the top bar brings the steps back. Once installed, the bar and 📱 are gone.
+- The web address is set in one place, `KILLER_WEB_URL` at the top of `extension/killer-install.js`. Change it there if
+  Killer.ai moves to its own domain. QR codes are made in the browser by the MIT-licensed `lib/qrcode.js`
+  (Kazuhiko Arase), loaded only when the 📱 window opens.
+
 **Cleaner and ready for review (2.56):**
 - **Website AIs removed:** the old code that opened ChatGPT, Gemini, Claude and other sites in a hidden window (with your
   logins) is gone. It was switched off since Killer became one model, and it used tab and window access the extension

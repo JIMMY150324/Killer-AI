@@ -31,7 +31,7 @@ jobs:
           mkdir site
           # only what the web app uses: no extension background page, popup or manifest.json
           cp extension/killer*.js extension/killer.html extension/killer.webmanifest extension/sw.js extension/preview.* extension/privacy.html site/
-          cp -r extension/icons site/
+          cp -r extension/icons extension/lib site/
           printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=killer.html"><link rel="canonical" href="killer.html"><title>Killer</title><a href="killer.html">Open Killer</a>\n' > site/index.html
       - id: pages
         uses: actions/configure-pages@v5

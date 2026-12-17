@@ -1,0 +1,26 @@
+# Builds the Chrome Web Store upload (dist/killer-ai-<version>.zip) and keeps it as a downloadable artifact.
+# Upload it yourself in the Chrome Web Store Developer Dashboard (see store/LISTING.md).
+name: Killer.ai store package
+
+on:
+  push:
+    branches: [main]
+    paths: ['extension/**', 'tools/build-store.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-store.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: killer-ai-chrome-web-store
+          path: dist/killer-ai-*.zip

@@ -128,6 +128,18 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Killer.ai: public in Chrome (2.55):**
+Killer is now called **Killer.ai** (extension name, toolbar title, phone app name and tab title).
+- **Chrome Web Store:** `node tools/build-store.mjs` makes `dist/killer-ai-<version>.zip`, ready to upload (the
+  **Killer.ai store package** workflow makes it too: Actions → latest run → Artifacts). The store only accepts readable
+  code, so the package has every encoded string written out as plain text; the source is unchanged.
+  `node tools/store-shots.mjs` makes the 1280×800 screenshots. Everything to paste into the store's dashboard
+  (description, permission reasons, privacy answers) is in `store/LISTING.md`. Publishing needs a Chrome Web Store
+  developer account (one-time US$5) and you upload it yourself; review takes a few days.
+- **Privacy policy:** `privacy.html`, published with the web app, so the store can link to it.
+- **killer.ai as the web address:** buy the domain, point its DNS at GitHub Pages, then **Settings → Pages → Custom
+  domain**: `killer.ai`. The web app and privacy policy are then at `https://killer.ai/`.
+
 **Killer on your phone (2.54):**
 Phones can't run browser extensions, so the same Killer page also runs as a web app you can install.
 - **Open it:** the `Killer web app` workflow publishes the `extension` folder on GitHub Pages. Once, in the repository:

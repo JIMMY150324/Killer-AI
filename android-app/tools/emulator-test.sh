@@ -5,8 +5,8 @@
 set -u
 APK="$1"; PKG=ai.killer.app; OUT=test-shots; mkdir -p "$OUT"
 fail=0; step() { echo; echo "=== $*"; }
-adb() { timeout 60 command adb "$@"; }   # a lost emulator must not freeze the test
-alive() { [ "$(timeout 10 command adb get-state 2>/dev/null)" = device ] || { echo "FAIL: the emulator stopped (not the app: see the emulator log above)"; exit 2; }; }
+ADB=$(command -v adb); adb() { timeout 60 "$ADB" "$@"; }   # a lost emulator must not freeze the test
+alive() { [ "$(timeout 10 "$ADB" get-state 2>/dev/null)" = device ] || { echo "FAIL: the emulator stopped (not the app: see the emulator log above)"; exit 2; }; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
 texts() { grep -oE '(text|content-desc|hint)="[^"]+"' | sed -E 's/^[a-z-]+="(.*)"$/\1/' | sort -u; }
 shot() { adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null; }

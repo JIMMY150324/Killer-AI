@@ -31,6 +31,7 @@ if (step === 'www') {
     signingConfigs {
         release {
             storeFile file(System.getenv("KILLER_KEYSTORE") ?: "killer.keystore")
+            storeType "pkcs12"
             storePassword System.getenv("KILLER_KEYSTORE_PASSWORD")
             keyAlias System.getenv("KILLER_KEY_ALIAS") ?: "killer"
             keyPassword System.getenv("KILLER_KEY_PASSWORD") ?: System.getenv("KILLER_KEYSTORE_PASSWORD")

@@ -1,8 +1,10 @@
 # Killer.ai as an Android app. Builds a signed APK from the same files as the extension and web app, and on main
 # publishes it as a GitHub Release, so a phone can download it from
 #   https://github.com/<you>/<repo>/releases/latest  ->  Killer.ai.apk
-# Signing: add the repository secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD once (see README), so every
-# new version installs over the old one. Without them each build gets a new key and updating means uninstalling first.
+# Before publishing, the APK is installed and used on an Android emulator (tools/emulator-test.sh): it must open, answer
+# a real question, handle Back and show no crash or JavaScript error.
+# Signing: the repository secret ANDROID_SIGNING_PASSWORD (any long password, set once) always gives the same key, so
+# every new version installs over the old one. Without it each build gets a new key.
 name: Killer.ai Android app
 
 on:
@@ -21,6 +23,9 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      signing: ${{ steps.done.outputs.signing }}
     defaults:
       run:
         working-directory: android-app
@@ -46,19 +51,19 @@ jobs:
           node tools/prepare.mjs android
       - name: Signing key
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/killer.keystore
-            echo "KILLER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_SIGNING_PASSWORD" ]; then
+            pip install -q "cryptography>=44"
+            python3 tools/signing-key.py android/app/killer.keystore
+            echo "KILLER_KEYSTORE_PASSWORD=$ANDROID_SIGNING_PASSWORD" >> "$GITHUB_ENV"
             echo "SIGNING=stable" >> "$GITHUB_ENV"
           else
-            echo "::warning title=No signing key saved::This APK gets a new key. To update it, people must uninstall the old app first. Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD (see README) so updates install over it."
+            echo "::warning title=No signing password saved::This APK gets a new key, so it can't be updated in place. Add the repository secret ANDROID_SIGNING_PASSWORD (see README) so every version installs over the last one."
             PASS=$(openssl rand -hex 16)
             echo "::add-mask::$PASS"
-            keytool -genkeypair -keystore android/app/killer.keystore -alias killer -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$PASS" -keypass "$PASS" -dname "CN=Killer.ai" -noprompt
+            keytool -genkeypair -keystore android/app/killer.keystore -storetype PKCS12 -alias killer -keyalg EC -groupname secp256r1 \
+              -validity 36500 -storepass "$PASS" -keypass "$PASS" -dname "CN=Killer.ai" -noprompt
             echo "KILLER_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
             echo "SIGNING=temporary" >> "$GITHUB_ENV"
           fi
@@ -71,21 +76,62 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --verbose Killer.ai.apk 2>/dev/null || "$BT/apksigner" verify --verbose ../Killer.ai.apk
           ls -l ../Killer.ai.apk
+      - id: done
+        run: echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Killer.ai-${{ steps.v.outputs.version }}-android
+          name: Killer.ai-android
           path: android-app/Killer.ai.apk
+
+  test:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: Killer.ai-android
+      - name: Turn on fast emulation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and use the app on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android-app/tools/emulator-test.sh Killer.ai.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Killer.ai-android-test
+          path: test-shots/
+
+  publish:
+    needs: [apk, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Killer.ai-android
       - name: Publish the release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.v.outputs.version }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version }}
+          SIGNING: ${{ needs.apk.outputs.signing }}
         run: |
           TAG="android-v$VERSION"
-          NOTE="Killer.ai $VERSION for Android. On your phone: tap Killer.ai.apk below to download it, open it, and tap Install (allow installing from this source if Android asks)."
-          if [ "$SIGNING" = temporary ]; then NOTE="$NOTE If an older Killer.ai is installed, uninstall it first."; fi
+          NOTE="Killer.ai $VERSION for Android (tested on Android 14 before publishing). On your phone: tap Killer.ai.apk below, open the download and tap Install. The first time, allow installing apps from your browser."
+          if [ "$SIGNING" = temporary ]; then NOTE="$NOTE This build has a temporary signing key: to update it later, uninstall it first."; fi
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" Killer.ai.apk --clobber
           else
-            gh release create "$TAG" Killer.ai.apk --title "Killer.ai $VERSION for Android" --notes "$NOTE" --latest
+            gh release create "$TAG" Killer.ai.apk --target "$GITHUB_SHA" --title "Killer.ai $VERSION for Android" --notes "$NOTE" --latest
           fi
+          echo "https://github.com/$GH_REPO/releases/download/$TAG/Killer.ai.apk"

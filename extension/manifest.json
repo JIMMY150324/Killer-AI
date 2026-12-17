@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Killer.ai",
   "short_name": "Killer.ai",
-  "version": "2.58.0",
+  "version": "2.58.1",
   "description": "Killer.ai: one free AI for questions, code, web search, pictures, videos, files and Roblox Studio. No key, no sign-in.",
   "permissions": [
     "storage",

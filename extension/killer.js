@@ -27,6 +27,7 @@ for (const p of Object.values(PROVIDERS)) if (p.noKey) { const l = document.crea
 
 const AIS = window.KILLER_AIS || [
 
+  { id: _h('a2lsby1nbG0='), name: _h('R0xNIDUuMw=='), kind: 'api', prov: _h('a2lsbw=='), on: true, prefer: [new RegExp(_h('Z2xtLTVcLjMuKmZyZWUk'), 'i'), new RegExp(_h('Z2xtLWxhdGVzdC4qZnJlZSQ='), 'i'), new RegExp(_h('Z2xtLipmcmVlJA=='), 'i')] },   // 2.61: the strongest free model (about double the others on the intelligence index)
   { id: _h('a2lsby11bHRyYQ=='), name: _h('TmVtb3Ryb24gVWx0cmE='), kind: 'api', prov: _h('a2lsbw=='), on: true, prefer: [new RegExp(_h('bmVtb3Ryb24tMy11bHRyYS4qZnJlZSQ='), 'i'), new RegExp(_h('bmVtb3Ryb24uKnVsdHJhLipmcmVlJA=='), 'i')] },
   { id: _h('a2lsby1tdXNl'), name: _h('TXVzZSAoTWV0YSk='), kind: 'api', prov: _h('a2lsbw=='), on: true, prefer: [new RegExp(_h('bXVzZS4qZnJlZSQ='), 'i'), new RegExp(_h('bWV0YVwvLipmcmVlJA=='), 'i')] },
   { id: _h('a2lsby1zdXBlcg=='), name: _h('TmVtb3Ryb24gU3VwZXI='), kind: 'api', prov: _h('a2lsbw=='), on: true, prefer: [new RegExp(_h('bmVtb3Ryb24uKnN1cGVyLipmcmVlJA=='), 'i')] },
@@ -46,7 +47,7 @@ for (const a of AIS) { a.kind = a.kind || 'api'; a.on = !!a.on; if (a.prov === _
 const isApi = (ai) => ai.kind === 'api';
 const provOf = (ai) => PROVIDERS[ai.prov] || ai;   // test pages give base/noKey on the AI itself
 const needsKey = (ai) => isApi(ai) && !provOf(ai).noKey;
-const JUDGE_ORDER = [_h('a2lsby11bHRyYQ=='), _h('a2lsby1zdXBlcg=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('Z2VtaW5pLWFwaQ=='), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];
+const JUDGE_ORDER = [_h('a2lsby1nbG0='), _h('a2lsby1zdXBlcg=='), _h('a2lsby11bHRyYQ=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('Z2VtaW5pLWFwaQ=='), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];
 const MAX_PER_ANSWER = 6000;
 // Speed: when to stop waiting for slow AIs (seconds after the 1st / 2nd / 3rd good answer), how many judges
 // (first: two judges race and the first clear vote decides), how long a judge may take, how much of each answer it reads.

@@ -132,6 +132,12 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**A much stronger free model (2.61):**
+- Killer now also asks a new free model that scores about twice as high on the public intelligence index as the free models it used before (the best of them scored 14).
+- It is first in Killer's strength order, so on R, M and T it writes the main answer, and on M and T it is one of the models that are always waited for. The other models still answer, write the extra drafts, check and fact-check.
+- The strength order of the older models was also updated to today's scores (the newer "Super" model now comes before the "Ultra" one).
+- One test request: it answered a trick maths question correctly in 3.6 s.
+
 **Four levels, V, R, M and T (2.60):**
 - The five levels C, D3, A, Max and Art are replaced by four levels from lowest to highest: **V** (instant), **R** (everyday), **M** (strong and fast) and **T** (strongest). See the table at the top.
 - **T is the new top level:** everything Max (Astra) did, plus NoMistake's full fact-check (every fact, number and line of code redone by three independent checkers), a **fourth** deep expert draft and the 5 strongest models thinking extra deep (Max: 4). The step track shows "Writing four expert drafts".

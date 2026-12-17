@@ -1,7 +1,7 @@
 // Killer web app (2.54): keeps Killer's own files on the phone so it opens instantly and offline.
 // Only Killer's files are cached; questions to the free models always go to the internet and are never cached.
 // Files are served from the cache straight away and refreshed in the background, so a new version shows on the next open.
-const CACHE = 'killer-2.57.0';
+const CACHE = 'killer-2.59.1';
 const FILES = ['killer.html', 'killer-mobile.js', 'killer-i18n.js', 'killer-i18n-more.js', 'killer.js', 'killer-media.js',
   'killer-web.js', 'killer-effort.js', 'killer-pet.js', 'killer-mpage.js', 'killer-3d.js', 'killer-app.js', 'killer-frank.js', 'killer-install.js', 'lib/qrcode.js',
   'preview.html', 'preview.js', 'privacy.html', 'killer.webmanifest', 'icons/killer.svg', 'icons/killer-32.png', 'icons/killer-180.png',

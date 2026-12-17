@@ -209,7 +209,7 @@ async function mediaTurn(q, opts, mk, myRun) {
   renderChat();
   const what = mk.prompt || (mk.edit ? `${mk.edit.prompt}. Change: ${q}` : q);
   const shape = mk.shape || (mk.edit && mk.kind === mk.edit.kind ? mk.edit.shape : shapeOf(mk.kind));
-  const n = { sonic: 1, flash: 1, pro: 2, supra: 3, astra: 3 }[level().id] || 2;
+  const n = { sonic: 1, flash: 1, pro: 2, supra: 3, astra: 3, all: 2, code: 2, d3: 2, art: 3, max: 3 }[level().id] || 2;
   if (mk.kind === 'vid') mk.style = 'drawn';   // videos are always drawn: a realistic one would need 4 pictures, 45 s apart
   let media;
   try {
@@ -218,7 +218,7 @@ async function mediaTurn(q, opts, mk, myRun) {
       const team = drawTeam(n + 2), spares = team.slice(n);
       const base = mk.edit && mk.edit.style === 'drawn' && mk.edit.kind === 'pic' && mk.edit.items[0] && mk.edit.items[0].svg;
       const stop = new AbortController();
-      const items = await firstThenGrace(team.slice(0, n).map((ai) => drawOne(ai, what, shape, '', base, myRun, spares, stop.signal)), 15000);
+      const items = await firstThenGrace(team.slice(0, n).map((ai) => drawOne(ai, what, shape, '', base, myRun, spares, stop.signal)), level().id === 'art' ? 45000 : 15000);   // 3.0 Art waits for every version
       stop.abort();   // a drawing still on its way is not needed any more
       if (myRun !== runId) throw new Error('stopped');
       if (!items.length) throw new Error(tx('mDrawFail'));
@@ -236,7 +236,7 @@ async function mediaTurn(q, opts, mk, myRun) {
       if (myRun !== runId) throw new Error('stopped');
       media = { kind: 'pic', style: 'real', shape, items, prompt: what, desc };
     } else {
-      const ns = level().id === 'astra' ? 5 : 4;
+      const ns = ['astra', 'max', 'art'].includes(level().id) ? 5 : 4;
       say('🎬 Planning the scenes…');
       const sb = await storyboard(what, ns, myRun);
       if (myRun !== runId) throw new Error('stopped');

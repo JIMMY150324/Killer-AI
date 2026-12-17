@@ -1,0 +1,14 @@
+{
+  "appId": "ai.killer.app",
+  "appName": "Killer.ai",
+  "webDir": "www",
+  "backgroundColor": "#07080b",
+  "android": {
+    "backgroundColor": "#07080b",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "native" }
+  }
+}

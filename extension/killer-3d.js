@@ -702,9 +702,10 @@ function m3dAsk(q) {
 }
 // 2.49: plan -> several drafts from different models -> automatic check -> the best draft is improved by the strongest model
 async function m3dMake(what, base, myRun, msg) {
-  const lv = level().id, strong = ['supra', 'astra', 'nomistake'].includes(lv), pro = lv === 'pro', n = strong ? 3 : pro ? 2 : 1;
+  const lv = level().id, strong = ['supra', 'astra', 'nomistake', 'code', 'd3', 'max'].includes(lv), pro = ['pro', 'all', 'art'].includes(lv), n = strong ? 3 : pro ? 2 : 1;
   const rank = (a) => { const r = JUDGE_ORDER.indexOf(a.id); return r < 0 ? 99 : r; };
   const quick = drawTeam(n + 3), best = drawTeam(99).sort((a, b) => rank(a) - rank(b));
+  const until = Date.now() + 210000;   // 3.0: a model is ready in about 3.5 min at most, even when the free servers are slow; the best draft is used if the fix runs out of time
   const step = (id, ph) => { if (msg) { if (typeof stepTo === 'function') stepTo(msg, id); if (ph) msg.phase = msg.status = ph; if (typeof liveStatus === 'function') liveStatus(msg); } };
   let plan = '';
   if ((strong || pro) && !base) {
@@ -714,20 +715,21 @@ async function m3dMake(what, base, myRun, msg) {
     if (myRun !== runId) return null;
   }
   step('m3dbuild', tx('m3dMaking'));
-  const builders = (strong ? [best[0], ...quick] : quick).filter((a, k, arr) => a && arr.indexOf(a) === k);
+  const builders = quick.filter(   // 3.0: quick models build (the strongest free model is too slow at long 3D answers and timed out)
+  (a, k, arr) => a && arr.indexOf(a) === k);
   const spares = builders.slice(n);
   const one = async (first) => {
     for (let t = 0, m = first; m && t < 2; t++, m = spares.shift()) {
       if (myRun !== runId) return null;
       try {
-        const text = await Promise.race([askAI(m, m3dPrompt(what, base, { plan }), { retry: true, label: 'building 3D…', effort: strong ? undefined : 'low' }), tooSlow((strong ? 120 : 90) * 1000)]);
+        const text = await Promise.race([askAI(m, m3dPrompt(what, base, { plan }), { retry: true, label: 'building 3D…', effort: 'low' }), tooSlow(90000)]);
         const md = m3dParse(text);
         if (md) return md;
       } catch (e) { dbg('[killer] 3D', e); }
     }
     return null;
   };
-  const got = await firstThenGrace(builders.slice(0, n).map(one), strong ? 30000 : 15000);
+  const got = await firstThenGrace(builders.slice(0, n).map(one), strong ? 20000 : 15000);
   if (!got.length || myRun !== runId) return null;
   step('m3dcheck', tx('m3dChecking'));
   const qs = new Map(got.map((g) => [g, m3dQuality(g)]));   // worked out once per draft
@@ -740,8 +742,10 @@ async function m3dMake(what, base, myRun, msg) {
     const fixList = iss.list.length ? iss.list : ['No automatic problems found: focus on proportions, missing details and realism.'];
     for (const m of [fixer, best[1]].filter((a, k, arr) => a && arr.indexOf(a) === k).slice(0, 2)) {
       if (myRun !== runId) return null;
+      const left = until - Date.now();
+      if (left < 20000) break;
       try {
-        const text = await Promise.race([askAI(m, m3dPrompt(what, m3dBase(md), { plan, fix: fixList }), { retry: false, label: 'improving 3D…', effort: strong ? undefined : 'low' }), tooSlow((strong ? 120 : 90) * 1000)]);
+        const text = await Promise.race([askAI(m, m3dPrompt(what, m3dBase(md), { plan, fix: fixList }), { retry: false, label: 'improving 3D…', effort: 'low' }), tooSlow(Math.min(90000, left))]);
         const nd = m3dParse(text);
         if (nd && nd.parts.length >= md.parts.length * 0.8 && m3dQuality(nd) >= m3dQuality(md) - 5) { nd.name = nd.name || md.name; md = nd; md.fixed = true; break; }
         if (nd) break;   // a weaker version: keep the draft
@@ -762,7 +766,7 @@ async function m3dTurn(q, opts, d, myRun) {
   const reqStart = useTotal(), t0 = Date.now();
   const msg = { role: 'killer', status: '', phase: '', final: '', q, show: opts.show, level: level().id, effort: curEffort(), t0 };
   const lv3 = level().id;
-  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
+  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake', 'all', 'code', 'd3', 'max', 'art'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
   messages.push(msg); liveMsg = msg;
   msg.phase = msg.status = tx('m3dMaking');
   renderChat();

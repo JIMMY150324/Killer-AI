@@ -120,7 +120,7 @@ const isFileAsk = (q) => NAMED_FILE.test(q) || (MAKE_WORDS.test(q) && THING_WORD
 let fileTurn = false;
 const solo = () => true;   // Killer only: the free AIs behind it are never shown
 // Killer's levels. Every level mixes answers; higher levels mix more models and wait for slower, more careful ones.
-const KILLER_VER = '2.0';
+const KILLER_VER = '1.0';
 // Level icons: one style (24px grid, filled, two tones of the level colour via currentColor).
 const LV_ICONS = {
   // Sonic: a speed dart with motion lines
@@ -133,9 +133,16 @@ const LV_ICONS = {
   supra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9h5M1.5 13h4.5M2.5 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M8.5 5.6 21 13 8.5 20.4l3-7.4z" fill="currentColor"/><path d="M8.5 5.6 21 13h-9.5z" fill="#fff" opacity=".22"/><path d="M19.2 1c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z" fill="currentColor"/></svg>',
   nomistake: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 3.4 5v6.3c0 5.2 3.6 9.6 8.6 11.1 5-1.5 8.6-5.9 8.6-11.1V5z" fill="currentColor" opacity=".9"/><path d="m7.6 12.2 3 3 5.8-6.2" fill="none" stroke="#0b0c10" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   // Astra: a four-point star with a small sparkle
+  // 3.0 C: code brackets
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 2.5 12 8 18.5M16 5.5l5.5 6.5-5.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.8 3.2 10.2 20.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>',
+  // 3.0 D3: a shaded cube
+  d3: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8 21.2 7v10L12 22.2 2.8 17V7z" fill="currentColor"/><path d="M12 1.8 21.2 7 12 12.2 2.8 7z" fill="#fff" opacity=".3"/><path d="M12 12.2v10L2.8 17V7z" fill="#000" opacity=".18"/></svg>',
+  // 3.0 Art: a paint palette
+  art: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.3 2 2 6.2 2 11.6c0 5 4 8.9 8.4 8.9 1.6 0 2.2-1 2.2-2 0-1.5-1.2-1.8-1.2-3.1 0-1.2 1-2 2.3-2h2.7c3.3 0 5.6-2.3 5.6-5.4C22 4.8 17.6 2 12 2z" fill="currentColor"/><circle cx="7" cy="11.2" r="1.6" fill="#0b0c10" opacity=".55"/><circle cx="9.6" cy="6.7" r="1.6" fill="#0b0c10" opacity=".55"/><circle cx="14.6" cy="6.4" r="1.6" fill="#0b0c10" opacity=".55"/><circle cx="18" cy="10" r="1.6" fill="#0b0c10" opacity=".55"/></svg>',
   astra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1.8c.7 5.4 3 8.2 8.6 8.9-5.6.7-7.9 3.5-8.6 8.9-.7-5.4-3-8.2-8.6-8.9 5.6-.7 7.9-3.5 8.6-8.9z" fill="currentColor"/><path d="M11 1.8c.7 5.4 3 8.2 8.6 8.9H11z" fill="#fff" opacity=".22"/><path d="M19 14.6c.3 2.2 1.2 3.3 3.4 3.6-2.2.3-3.1 1.4-3.4 3.6-.3-2.2-1.2-3.3-3.4-3.6 2.2-.3 3.1-1.4 3.4-3.6z" fill="currentColor" opacity=".6"/></svg>',
 };
-const LEVELS = {
+// the engines behind the levels (how many models, drafts and checks); 3.0 keeps them and builds the five levels on them
+const ENGINES = {
   sonic: { id: 'sonic', effort: 'low', icon: LV_ICONS.sonic, ver: '2.2', name: 'Killer 2.2 Sonic', short: 'Sonic', tag: 'Instant', speed: 'sonic', maxAsk: 12, race: true, sharpRace: true, extra: true, desc: 'Instant (2.2). Starts on your question while you pause typing, asks only the quickest model (1 request, about 1% of the hourly free limit) and knows the Roblox rules. New in 2.2: the model is told to give the answer first and get it exactly right, and to work maths and logic out step by step. Word by word, often under 1 s.' },
   supra: { id: 'supra', effort: 'medium', icon: LV_ICONS.supra, look: 'sonic', head: 'Sonic Supra', ver: '2.2', name: 'Killer 2.2 Sonic Supra', short: 'Sonic Supra', tag: 'Strong + fast', speed: 'fast', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 4, grace: 3, mixWait: 18, maxLat: 25, mixCap: 40, plan: true, skipAgree: true, compare: true, settle: true, settleWait: 15, dualMix: true, drafts: 3, altWait: 8, blindSolve: true, solveTwo: true, sharpCheck: true, review: true, review2: true, reviewWait: 22, verify: 'light', verifyTwo: true, verifyWait: 18, fixWait: 20, earlyVerify: true, liveDraft: true, desc: 'Strong and fast (2.2 Supra). Built for speed, with Astra’s checks: a plan lists what a perfect answer needs, every free model answers (slow ones are not waited for), disagreements are worked out point by point, and three of the strongest models each write a full expert answer at the same time; for maths, logic and puzzles two more models also solve the problem again from scratch. The checker compares all three, keeps the best and hunts for hidden mistakes (a second check if anything was fixed), while two fact-checkers re-check the key facts, numbers and code at the same time. No extra-deep thinking, so it is about twice as fast as Astra: about 15–45 s; about 10–12% of the hourly free limit (around 20–25 requests).' },
   flash: { id: 'flash', effort: 'low', icon: LV_ICONS.flash, ver: '2.1', review: 'quick', reviewWait: 12, agreeSkip: true, name: 'Killer 2.1 Flash', short: 'Flash', tag: 'Fastest', speed: 'lite', maxAsk: 4, blindSolve: true, altWait: 5, sharpCheck: true, mixWait: 4, fastMixer: true, mixCap: 15, liveDraft: true, desc: 'Fast mix (2.1). The 4 quickest models answer, the fastest one mixes them, and the answer appears word by word: a bold answer first, then short points. For maths, logic and puzzles another model solves the problem again from scratch, and when anything disagrees a quick, sharp check fixes it. About 5–12 s; about 2–4% of the hourly free limit.' },
@@ -143,7 +150,15 @@ const LEVELS = {
   astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '2.0', name: 'Killer 2.0 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, dualMix: true, drafts: 3, alt3Wait: 20, altWait: 25, blindSolve: true, solveTwo: true, verifyTwo: true, verifyN: 3, review2Always: true, deepTop: 4, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (2.0). Plans what a perfect answer needs, asks every free model (the 4 strongest think extra deep) and works out each point they disagree on. Three of the strongest models each write a full expert answer with deep thinking, and for maths, logic and puzzles two more solve the problem again from scratch without seeing the others. The checker compares them all, keeps the best and hunts for hidden mistakes, then checks a second time on every real question, while three fact-checkers re-check the key facts, numbers and code. You can read the draft while it is checked. Usually 1.5–3 min, at most about 4 min; about 12–15% of the hourly free limit (around 24–30 requests).' },
   nomistake: { id: 'nomistake', effort: 'high', icon: LV_ICONS.nomistake, ver: '1.2', name: 'Killer NoMistake 1.2', short: 'NoMistake', tag: 'Fewest mistakes', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 3, grace: 20, mixWait: 80, maxLat: 70, dualMix: true, drafts: 3, alt3Wait: 25, altWait: 30, blindSolve: true, solveTwo: true, verifyN: 3, review2Always: true, sharpCheck: true, deepTop: 3, deepMix: true, skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, verify: true, liveDraft: true, desc: "Fewest mistakes (1.2). Every free model answers (the 3 strongest think extra deep) while a plan lists what a perfect answer needs, and each disagreement is worked out. Three of the strongest models each write a full answer with deep thinking, and for maths, logic and puzzles two more solve the problem again from scratch. It is checked twice, then three independent fact-checkers redo every fact, number and line of code, and anything they find is fixed. Says so when it is unsure instead of guessing. Up to 3–8 min; about 13–17% of the hourly free limit." },
 };
-const baseLevel = () => LEVELS[saved.level] || LEVELS.pro;
+// 3.0: five levels. C, D3 and Art also switch on what they are for (UltraCode, 3D models, pictures); A and Max answer anything.
+const LEVELS = {
+  code: { ...ENGINES.supra, id: 'code', head: '', look: 'supra', ver: '1.0', name: 'Killer C 1.0', short: 'C', tag: 'Coding', icon: LV_ICONS.code, mode: 'code', effort: 'medium', desc: '' },
+  d3: { ...ENGINES.supra, id: 'd3', head: '', look: 'sonic', ver: '1.0', name: 'Killer D3 1.0', short: 'D3', tag: '3D', icon: LV_ICONS.d3, mode: 'm3d', effort: 'medium', desc: '' },
+  all: { ...ENGINES.pro, id: 'all', head: '', look: 'pro', ver: '1.0', name: 'Killer A 1.0', short: 'A', tag: 'All', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
+  max: { ...ENGINES.astra, id: 'max', head: '', look: 'astra', ver: '1.0', name: 'Killer Max 1.0', short: 'Max', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
+  art: { ...ENGINES.pro, id: 'art', head: '', look: 'flash', ver: '1.0', name: 'Killer Art 1.0', short: 'Art', tag: 'Art', icon: LV_ICONS.art, mode: 'pic', effort: 'medium', desc: '' },
+};
+const baseLevel = () => LEVELS[saved.level] || LEVELS.all;
 // one short line per level for the level menu (the full description is its tooltip)
 const LV_SHORT = { sonic: 'Instant 2.2. Under 1 s, answer first, maths worked out. Uses about 1%.', supra: 'Fast: three expert drafts compared, maths solved 3 ways, two fact-checkers. 15–45 s, about 11%.', flash: 'Fastest mix, maths solved twice, checked when unsure. 5–12 s, about 3%.', pro: 'Everyday. Two drafts, maths solved twice, facts re-checked. 15–40 s, about 6%.', astra: 'Strongest. Three deep expert drafts, maths solved 3 ways, checked twice, three fact-checkers. 1.5–3 min, about 13%.', nomistake: "Fewest mistakes. Three deep drafts, maths solved 3 ways, checked twice, three fact-checkers. 3–8 min." };
 const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };
@@ -314,6 +329,7 @@ async function load() {
   if (!saved.v18) { saved.speed = 'lite'; saved.v18 = true; }
   if (!SPEEDS[saved.speed]) saved.speed = 'lite';
   if (saved.level === 'sonic10') saved.level = 'sonic';   // 2.38: Sonic 2.1.10 was removed
+  if (!LEVELS[saved.level]) saved.level = ['astra', 'nomistake'].includes(saved.level) ? 'max' : 'all';   // 3.0: the old levels became C, D3, A, Max and Art
   // 2.0: many chats. The old single chat becomes the first one.
   if (!Array.isArray(saved.chats)) {
     const old = Array.isArray(saved.history) ? saved.history.filter((m) => m.role !== 'killer' || m.final) : [];
@@ -708,6 +724,7 @@ const LEVEL_STYLE = {
 LEVEL_STYLE.nomistake = 'Write it the way a careful world-class expert would, with zero mistakes. Start with the direct answer in one or two sentences, the key fact in **bold**. Then explain precisely, step by step, with the exact numbers, names and units. Check every fact, calculation and line of code before writing it. If something is uncertain, unknown or depends on details you do not have, say so plainly and briefly instead of guessing; never invent facts, numbers, sources, functions or APIs.';
 LEVEL_STYLE.astra = 'Write it the way a world-class expert would. Start with the direct answer in one or two sentences with the key fact in **bold**. Then explain clearly and precisely: the reasoning or steps that matter, exact numbers, names and units, edge cases and common mistakes, and complete, working code in code blocks with the language (say in one line where each piece goes). Use headings, lists or a small table only where they make it easier to follow. Be complete but never padded: every sentence must add something. No filler and no emojis.';
 LEVEL_STYLE.supra = LEVEL_STYLE.astra;   // 2.41 Sonic Supra writes like Astra
+Object.assign(LEVEL_STYLE, { all: LEVEL_STYLE.pro, art: LEVEL_STYLE.pro, code: LEVEL_STYLE.astra, d3: LEVEL_STYLE.astra, max: LEVEL_STYLE.astra });   // 3.0
 const SONIC_HINT = '\n\n(Answer directly and get it exactly right: the answer first, then only what helps. For maths or logic, work it out step by step before giving the result.)';   // 2.53 Sonic 2.2
 const answerStyle = () => (solo() && level().agreeSkip && !fileTurn && LEVEL_STYLE[level().id] ? `\n\n(${LEVEL_STYLE[level().id]})` : '');   // Flash/Pro 2.0
 const mixStyle = () => (solo() && !fileTurn && LEVEL_STYLE[level().id] ? ' ' + LEVEL_STYLE[level().id] : '');
@@ -1166,7 +1183,7 @@ async function turn(q, opts = {}) {
     const core = JUDGE_ORDER.slice(0, 2), quick = team.filter((a) => core.includes(a.id) || !((saved.lat || {})[a.id] > level().maxLat * 1000 * effScale()));
     if (quick.length >= 4) { for (const a of team) if (!quick.includes(a)) saved.lat[a.id] = Math.round(saved.lat[a.id] * 0.85); team = quick; }   // left out this time, tried again in a few questions
   }
-  const maxAsk = solo() ? (tiny ? LEVELS.sonic.maxAsk : level().maxAsk) : mix ? 8 : SPEEDS[saved.speed].maxAsk;   // Mix uses every model in your equation
+  const maxAsk = solo() ? (tiny ? ENGINES.sonic.maxAsk : level().maxAsk) : mix ? 8 : SPEEDS[saved.speed].maxAsk;   // Mix uses every model in your equation
   if (maxAsk && (team.length > maxAsk || (solo() && raceNow))) {
     // fastest first (measured), resting AIs last
     const quick = (a) => (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100);
@@ -1311,7 +1328,7 @@ async function turn(q, opts = {}) {
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
     if (pts) msg.conflicts = pts.length;
     if (pts && pts.length && level().settle) await settlePoints(q, good, pts, msg, myRun);   // Astra: each disputed point is worked out (1 request)
-    if (planP && !agreeAll) await Promise.race([planP, sleep(['astra', 'nomistake'].includes(level().id) ? 8000 : 2500)]);
+    if (planP && !agreeAll) await Promise.race([planP, sleep(['astra', 'nomistake', 'max'].includes(level().id) ? 8000 : 2500)]);
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
     let res;
     if (agreeAll) {   // the strongest model that answered (the one that would have mixed)
@@ -2144,7 +2161,7 @@ function stepsFor(m) {
   return s;
 }
 // 2.52: after the draft is written, all the checks together get at most this many seconds (x1.5 for code and files)
-const CHECK_BUDGET = { flash: 30, pro: 60, supra: 75, astra: 150, nomistake: 210 };
+const CHECK_BUDGET = { flash: 30, pro: 60, supra: 75, astra: 150, nomistake: 210, all: 60, art: 60, code: 75, d3: 75, max: 150 };
 // 2.52: "Use this answer now": the draft on screen becomes the answer, the remaining checks are skipped
 function finishNow(m) {
   const r = m && m._res;
@@ -2165,6 +2182,7 @@ function finishNow(m) {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-finishnow]'); if (b) { const m = messages[+b.dataset.finishnow]; finishNow(m); } });
 // 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
 const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8, facts: 5 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 35, compare: 5, settle: 12, mix: 35, check: 22, check2: 20, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
+Object.assign(STEP_DEFAULT, { all: STEP_DEFAULT.pro, art: STEP_DEFAULT.pro, code: STEP_DEFAULT.supra, d3: STEP_DEFAULT.supra, max: STEP_DEFAULT.astra });   // 3.0
 function stepTo(m, s) {
   if (m.step === s) return;
   const now = Date.now();
@@ -2305,7 +2323,7 @@ function killerHtml(m, i) {
   if (m.final) {
     const lv = LEVELS[m.level];
     const by = solo() ? `<span class="by killer${lv ? ' lv-' + lv.id : ''}" title="${lv ? esc(lv.desc) : 'Killer'}"><img src="icons/killer.svg" alt="">${lv ? `${esc(lv.name)} <i>${lv.icon}</i>` : 'Killer'}</span>` : m.by ? (m.mix ? `<span class="by mix" title="All answers combined into one">🧪 ${esc(m.mixName || 'Mix')}</span>` : `<span class="by" title="Chosen as the best answer">★ ${esc(m.by)}</span>`) : '';
-    const how = solo() ? (m.firstMs && ['sonic', 'supra', 'flash', 'pro'].includes(m.level) ? `${tx('firstWord', { s: (m.firstMs / 1000).toFixed(1) })}${m.headStart ? ' ' + tx('headStartTag') : ''} · ` : '') + (m.secs ? tx('secsN', { s: m.secs }) : '') + (m.reqs ? ` · ${tx(m.reqs > 1 ? 'reqMany' : 'reqOne', { n: m.reqs, p: Math.max(1, Math.round((m.reqs / USE_LIMIT) * 100)) })}` : '') + (m.memo ? ' · ' + tx('fromMemory') : '') + (m.quick ? ' · ' + tx('quickReply') : '') + (m.effort && !m.memo && !m.quick ? ` · ${tx('effortWord', { eff: effName(m.effort) })}` : '') + (m.code ? ' · ' + (m.ultra ? tx('ultraWord') : tx('code')) : '') + (m.lint != null ? ' · ' + (m.lint ? tx('lintWarn', { n: m.lint }) : tx('lintOk')) : '') + (m.leadAgree ? ' · ' + tx('astraAgree') : '') + (m.ask ? ' · ' + tx('askedBack') : '') + (m.early ? ' · ' + tx('finishedEarly') : '') + (typeof webHow === 'function' ? webHow(m) : '') + (m.verified ? ' · ' + (!m.verified.flags ? tx('nmClean') : m.verified.fixed ? tx('nmFixed', { n: m.verified.flags }) : tx('nmFlagged', { n: m.verified.flags })) : '') + (m.media ? ' · ' + (m.media.kind === 'vid' ? tx('mVideoWord') : tx('mPicWord')) + (m.media.style === 'real' ? ' · ' + tx('crReal') : '') : '') + (m.agreed ? ' · ' + tx('modelsAgreed') : '') + (m.checked ? (m.conflicts ? ` · ${tx(m.conflicts > 1 ? 'disSettledMany' : 'disSettledOne', { n: m.conflicts })}` : '') + (m.checked === 'quick' ? ' · ' + tx('checkedQuick') : m.checked === 'twice' ? ' · ' + tx('checkedTwice') : ' · ' + tx('doubleChecked')) + (m.noFix ? ', ' + tx('nothingToFix') : '') : '') : m.how ? `${esc(m.how)}${m.secs ? ` · ${m.secs}s` : ''}` : esc((m.status || '').replace(/^Best answer:\s*/, ''));
+    const how = solo() ? (m.firstMs && ['sonic', 'supra', 'flash', 'pro', 'all', 'code', 'd3', 'art'].includes(m.level) ? `${tx('firstWord', { s: (m.firstMs / 1000).toFixed(1) })}${m.headStart ? ' ' + tx('headStartTag') : ''} · ` : '') + (m.secs ? tx('secsN', { s: m.secs }) : '') + (m.reqs ? ` · ${tx(m.reqs > 1 ? 'reqMany' : 'reqOne', { n: m.reqs, p: Math.max(1, Math.round((m.reqs / USE_LIMIT) * 100)) })}` : '') + (m.memo ? ' · ' + tx('fromMemory') : '') + (m.quick ? ' · ' + tx('quickReply') : '') + (m.effort && !m.memo && !m.quick ? ` · ${tx('effortWord', { eff: effName(m.effort) })}` : '') + (m.code ? ' · ' + (m.ultra ? tx('ultraWord') : tx('code')) : '') + (m.lint != null ? ' · ' + (m.lint ? tx('lintWarn', { n: m.lint }) : tx('lintOk')) : '') + (m.leadAgree ? ' · ' + tx('astraAgree') : '') + (m.ask ? ' · ' + tx('askedBack') : '') + (m.early ? ' · ' + tx('finishedEarly') : '') + (typeof webHow === 'function' ? webHow(m) : '') + (m.verified ? ' · ' + (!m.verified.flags ? tx('nmClean') : m.verified.fixed ? tx('nmFixed', { n: m.verified.flags }) : tx('nmFlagged', { n: m.verified.flags })) : '') + (m.media ? ' · ' + (m.media.kind === 'vid' ? tx('mVideoWord') : tx('mPicWord')) + (m.media.style === 'real' ? ' · ' + tx('crReal') : '') : '') + (m.agreed ? ' · ' + tx('modelsAgreed') : '') + (m.checked ? (m.conflicts ? ` · ${tx(m.conflicts > 1 ? 'disSettledMany' : 'disSettledOne', { n: m.conflicts })}` : '') + (m.checked === 'quick' ? ' · ' + tx('checkedQuick') : m.checked === 'twice' ? ' · ' + tx('checkedTwice') : ' · ' + tx('doubleChecked')) + (m.noFix ? ', ' + tx('nothingToFix') : '') : '') : m.how ? `${esc(m.how)}${m.secs ? ` · ${m.secs}s` : ''}` : esc((m.status || '').replace(/^Best answer:\s*/, ''));
     const showAll = !solo() && m.all && m.all.length > 1;
     const retry = m.q ? `<button type="button" data-retry="${i}" title="${esc(tx('askAgainT'))}">↻ ${esc(tx('retry'))}</button>` : '';
     const files = [];
@@ -2834,7 +2852,7 @@ function renderLevel() {
   document.body.dataset.level = solo() ? L.id : '';
   document.body.dataset.eff = solo() ? curEffort() : '';   // not data-effort: menus look for [data-effort] buttons
   const bv = document.querySelector('.brand .ver'); if (bv) bv.textContent = solo() ? (L.ver || KILLER_VER) : KILLER_VER;
-  $('levelBtn').innerHTML = `<span class="lvname">Killer <em>${L.ver || KILLER_VER}</em> ${esc(L.head || L.short)}</span><span class="lvi lv-${L.id}">${L.icon}</span><span class="car">▾</span>`;
+  $('levelBtn').innerHTML = `<span class="lvname">Killer ${esc(L.head || L.short)} <em>${L.ver || KILLER_VER}</em></span><span class="lvi lv-${L.id}">${L.icon}</span><span class="car">▾</span>`;
   $('levelHint').innerHTML = `<span class="lvi lv-${L.id}">${L.icon}</span>${esc(L.short)}`;
   if (typeof renderEffort === 'function') renderEffort();   // 2.27 thinking time has its own button
   for (const b of $('effortSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.effort === curEffort());
@@ -2878,8 +2896,17 @@ function levelFlash() {
   document.body.append(f);
   setTimeout(() => f.remove(), 1000);
 }
+// 3.0: C turns on UltraCode, D3 makes 3D models, Art makes pictures (or videos, if you chose them); A and Max undo what those turned on
+function levelMode(id) {
+  const to = LEVELS[id].mode, from = baseLevel().mode;
+  if (to === 'code') { saved.codeMode = true; saved.ultraCode = true; saved.create = 'off'; }
+  else if (to === 'm3d') { saved.codeMode = false; saved.ultraCode = false; saved.create = 'm3d'; }
+  else if (to === 'pic') { saved.codeMode = false; if (saved.create !== 'vid') saved.create = 'pic'; }
+  else if (from !== 'auto') { saved.codeMode = false; saved.ultraCode = false; saved.create = 'off'; }
+}
 function setLevel(id) {
   if (!LEVELS[id]) return;
+  levelMode(id);
   saved.level = id;
   saved.mix = !LEVELS[id].race; saved.speed = LEVELS[id].speed;
   $('levelMenu').hidden = true;

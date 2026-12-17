@@ -24,19 +24,24 @@ On your phone (Android or iPhone): open the Killer web app (see **Killer on your
 
 To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
 
-## The six levels
+## The five levels (1.0)
 
 Pick a level from the model name at the top left, the level chip in the chat box, the cards on the welcome screen,
 or **Settings → Killer model**. Each level has its own colour and icon, and each answer is signed with its level.
+C, D3 and Art also switch on what they are for; A and Max answer anything (and still make pictures or 3D models
+when you ask for them). Picking A or Max after C, D3 or Art switches those modes off again.
 
 | Level | Best for | How it works | Time |
 |---|---|---|---|
-| 💨 **Killer 2.2 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing. Told to give the answer first, exactly right, and to work maths out step by step. | often under 1 s |
-| 🚀 **Killer 2.2 Sonic Supra** | strong answers, about twice as fast as Astra | Three expert drafts written at the same time and compared, disagreements worked out, maths solved three ways, a hard check and two fact-checkers. No extra-deep thinking. About 20–26 requests (10–13%). | about 15–45 s |
-| ⚡ **Killer 2.1 Flash** | quick answers | The 4 quickest models answer and the fastest one mixes them, word by word. Maths is solved a second time, and when anything disagrees a quick, sharp check fixes the answer. About 2–4%. | about 5–12 s |
-| 💎 **Killer 2.1 Pro** | everyday use | The 5 best models answer while a quick model plans the answer. Two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts, and a sharp check fixes it against the plan. About 5–7%. | about 15–40 s |
-| ✦ **Killer 2.0 Astra** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 24–30 requests (12–15%). | usually 1.5–3 min (at most about 4) |
-| 🛡 **Killer NoMistake 1.2** | fewest mistakes | Everything Astra 2.0 does (three deep drafts, maths solved three ways), checked twice, then three independent fact-checkers redo every fact, number and line of code. About 13–17%. | about 3–8 min |
+| `</>` **Killer C 1.0** | coding | UltraCode is on: complete, working files planned first. Every free model answers, three of the strongest each write a full solution, the checker keeps the best, hunts for bugs and runs code checks, and two fact-checkers re-check APIs and numbers. About 10–12% of the free hourly limit. | about 15–45 s, longer for big programs |
+| 🧊 **Killer D3 1.0** | 3D models | What you describe becomes a 3D model you can turn and download: a plan of its parts, three drafts from different models, an automatic check and a fix by the strongest model, in 3.5 min at most. | about 1–2 min |
+| 💎 **Killer A 1.0** | everything, every day | The 5 best models answer while a quick model plans the answer, two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts and a sharp check fixes it. About 5–7%. | about 15–40 s |
+| ✦ **Killer Max 1.0** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 12–15%. | about 1.5–3 min |
+| 🎨 **Killer Art 1.0** | pictures and videos | What you describe becomes pictures: up to three drawn versions, or a realistic photo; pick videos, style and shape in **Create**. Ask for changes in plain words ("make it at night"). | about 15–60 s |
+
+Old saved levels move over by themselves: Astra and NoMistake become Max, the others become A. The notes below
+describe the engines the 1.0 levels are built on (C and D3 use the Supra engine, A and Art the Pro engine, Max the
+Astra engine).
 
 Times depend on how busy the free servers are.
 
@@ -127,6 +132,23 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Killer.ai Android app (2.58):**
+A real Android app (APK), installed like any other app, with its own icon, splash screen and full screen. It doesn't
+need the website or a computer.
+- **Install on your phone:** open https://github.com/JIMMY150324/Killer-AI/releases/latest, tap **Killer.ai.apk**, open
+  the download and tap **Install**. The first time, Android asks you to allow installing apps from your browser: allow it.
+- **Like a normal app:** the Back button closes what is open (a window, a menu, the preview, the sidebar) and then goes
+  to the home screen. Save, Download and Export open Android's share sheet (save to Files or Drive, or send it). The
+  status bar matches the dark or light theme. Killer's files are inside the app, so it starts instantly.
+- **How it is built:** the `Killer.ai Android app` workflow wraps the same files as the extension and web app with
+  Capacitor (`android-app/`), signs the APK and, on `main`, publishes it as a release. Nothing to install on a computer.
+- **Updates that install over the old app (once):** an APK can only replace an installed one if both are signed with the
+  same key. Add two repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_B64` (the
+  keystore, base64) and `ANDROID_KEYSTORE_PASSWORD`. Without them each version has a new key, and updating means
+  uninstalling the old app first (which deletes its chats).
+- **iPhone:** Apple only allows apps from the App Store (a Mac and a paid Apple developer account). On iPhone, use the
+  web app with **Add to Home Screen**.
 
 **Easy to put on your phone (2.57):**
 - **📱 on your computer:** press 📱 in Killer's top bar (or **📱 Killer.ai on your phone** in the toolbar popup). A QR code

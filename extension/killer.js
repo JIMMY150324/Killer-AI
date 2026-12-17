@@ -120,7 +120,7 @@ const isFileAsk = (q) => NAMED_FILE.test(q) || (MAKE_WORDS.test(q) && THING_WORD
 let fileTurn = false;
 const solo = () => true;   // Killer only: the free AIs behind it are never shown
 // Killer's levels. Every level mixes answers; higher levels mix more models and wait for slower, more careful ones.
-const KILLER_VER = '3.0';
+const KILLER_VER = '1.0';
 // Level icons: one style (24px grid, filled, two tones of the level colour via currentColor).
 const LV_ICONS = {
   // Sonic: a speed dart with motion lines
@@ -152,11 +152,11 @@ const ENGINES = {
 };
 // 3.0: five levels. C, D3 and Art also switch on what they are for (UltraCode, 3D models, pictures); A and Max answer anything.
 const LEVELS = {
-  code: { ...ENGINES.supra, id: 'code', look: 'supra', head: 'C · Coding', ver: '3.0', name: 'Killer 3.0 C', short: 'C', tag: 'Coding', icon: LV_ICONS.code, mode: 'code', effort: 'medium', desc: '' },
-  d3: { ...ENGINES.supra, id: 'd3', look: 'sonic', head: 'D3 · 3D', ver: '3.0', name: 'Killer 3.0 D3', short: 'D3', tag: '3D', icon: LV_ICONS.d3, mode: 'm3d', effort: 'medium', desc: '' },
-  all: { ...ENGINES.pro, id: 'all', look: 'pro', head: 'A · All', ver: '3.0', name: 'Killer 3.0 A', short: 'A', tag: 'All', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
-  max: { ...ENGINES.astra, id: 'max', look: 'astra', head: 'Max', ver: '3.0', name: 'Killer 3.0 Max', short: 'Max', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
-  art: { ...ENGINES.pro, id: 'art', look: 'flash', head: 'Art', ver: '3.0', name: 'Killer 3.0 Art', short: 'Art', tag: 'Art', icon: LV_ICONS.art, mode: 'pic', effort: 'medium', desc: '' },
+  code: { ...ENGINES.supra, id: 'code', head: '', look: 'supra', ver: '1.0', name: 'Killer C 1.0', short: 'C', tag: 'Coding', icon: LV_ICONS.code, mode: 'code', effort: 'medium', desc: '' },
+  d3: { ...ENGINES.supra, id: 'd3', head: '', look: 'sonic', ver: '1.0', name: 'Killer D3 1.0', short: 'D3', tag: '3D', icon: LV_ICONS.d3, mode: 'm3d', effort: 'medium', desc: '' },
+  all: { ...ENGINES.pro, id: 'all', head: '', look: 'pro', ver: '1.0', name: 'Killer A 1.0', short: 'A', tag: 'All', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
+  max: { ...ENGINES.astra, id: 'max', head: '', look: 'astra', ver: '1.0', name: 'Killer Max 1.0', short: 'Max', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
+  art: { ...ENGINES.pro, id: 'art', head: '', look: 'flash', ver: '1.0', name: 'Killer Art 1.0', short: 'Art', tag: 'Art', icon: LV_ICONS.art, mode: 'pic', effort: 'medium', desc: '' },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.all;
 // one short line per level for the level menu (the full description is its tooltip)
@@ -2852,7 +2852,7 @@ function renderLevel() {
   document.body.dataset.level = solo() ? L.id : '';
   document.body.dataset.eff = solo() ? curEffort() : '';   // not data-effort: menus look for [data-effort] buttons
   const bv = document.querySelector('.brand .ver'); if (bv) bv.textContent = solo() ? (L.ver || KILLER_VER) : KILLER_VER;
-  $('levelBtn').innerHTML = `<span class="lvname">Killer <em>${L.ver || KILLER_VER}</em> ${esc(L.head || L.short)}</span><span class="lvi lv-${L.id}">${L.icon}</span><span class="car">▾</span>`;
+  $('levelBtn').innerHTML = `<span class="lvname">Killer ${esc(L.head || L.short)} <em>${L.ver || KILLER_VER}</em></span><span class="lvi lv-${L.id}">${L.icon}</span><span class="car">▾</span>`;
   $('levelHint').innerHTML = `<span class="lvi lv-${L.id}">${L.icon}</span>${esc(L.short)}`;
   if (typeof renderEffort === 'function') renderEffort();   // 2.27 thinking time has its own button
   for (const b of $('effortSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.effort === curEffort());

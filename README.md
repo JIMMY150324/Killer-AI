@@ -128,6 +128,14 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Cleaner and ready for review (2.56):**
+- **Website AIs removed:** the old code that opened ChatGPT, Gemini, Claude and other sites in a hidden window (with your
+  logins) is gone. It was switched off since Killer became one model, and it used tab and window access the extension
+  doesn't ask for, which store reviewers question. Killer only uses the free AI services, as before; old saved
+  website-AI settings are cleaned up on start.
+- **Web app publishing fixed:** when GitHub Pages isn't on, the `Killer web app` workflow now says exactly what to do
+  (Settings → Pages → Source: GitHub Actions, then run it again) instead of failing with "Not Found".
+
 **Killer.ai: public in Chrome (2.55):**
 Killer is now called **Killer.ai** (extension name, toolbar title, phone app name and tab title).
 - **Chrome Web Store:** `node tools/build-store.mjs` makes `dist/killer-ai-<version>.zip`, ready to upload (the

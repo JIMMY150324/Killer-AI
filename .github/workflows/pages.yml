@@ -25,7 +25,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the site
         run: |
           mkdir site
@@ -33,7 +33,14 @@ jobs:
           cp extension/killer*.js extension/killer.html extension/killer.webmanifest extension/sw.js extension/preview.* extension/privacy.html site/
           cp -r extension/icons site/
           printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=killer.html"><link rel="canonical" href="killer.html"><title>Killer</title><a href="killer.html">Open Killer</a>\n' > site/index.html
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+      - name: Check that GitHub Pages is on
+        if: steps.pages.outcome == 'failure'
+        run: |
+          echo "::error title=GitHub Pages is off::Turn it on once: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions. Then run this workflow again (Actions -> Killer web app -> Run workflow)."
+          exit 1
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

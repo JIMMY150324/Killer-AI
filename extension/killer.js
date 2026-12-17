@@ -41,25 +41,8 @@ const AIS = window.KILLER_AIS || [
   { id: _h('b3BlbnJvdXRlcg=='), name: _h('T3BlblJvdXRlcg=='), kind: 'api', prov: _h('b3BlbnJvdXRlcg=='), prefer: [new RegExp(_h('ZGVlcHNlZWsuKjpmcmVlJA=='), 'i'), new RegExp(_h('cXdlbi4qOmZyZWUk'), 'i'), new RegExp(_h('bGxhbWEuKjpmcmVlJA=='), 'i'), /:free$/i] },
   { id: _h('bWlzdHJhbC1hcGk='), name: _h('TWlzdHJhbCBBUEk='), kind: 'api', prov: _h('bWlzdHJhbA=='), prefer: [new RegExp(_h('bWlzdHJhbC0oc21hbGx8bWVkaXVtKS1sYXRlc3Q='), 'i'), new RegExp(_h('bWlzdHJhbA=='), 'i')] },
   { id: _h('Y2VyZWJyYXM='), name: _h('Q2VyZWJyYXM='), kind: 'api', prov: _h('Y2VyZWJyYXM='), prefer: [new RegExp(_h('bGxhbWEuKjcwYg=='), 'i'), new RegExp(_h('cXdlbg=='), 'i'), new RegExp(_h('bGxhbWE='), 'i')] },
-  // Website AIs: they use your own logins, so they need their page (kept in one minimized window).
-  { id: _h('Y2hhdGdwdA=='), name: _h('Q2hhdEdQVA=='), url: _h('aHR0cHM6Ly9jaGF0Z3B0LmNvbS8=') },
-  { id: _h('ZGVlcHNlZWs='), name: _h('RGVlcFNlZWsgKHNpdGUp'), url: _h('aHR0cHM6Ly9jaGF0LmRlZXBzZWVrLmNvbS8=') },
-  { id: _h('Z2VtaW5p'), name: _h('R2VtaW5p'), url: _h('aHR0cHM6Ly9nZW1pbmkuZ29vZ2xlLmNvbS9hcHA=') },
-  { id: _h('cXdlbg=='), name: _h('UXdlbiAoc2l0ZSk='), url: _h('aHR0cHM6Ly9jaGF0LnF3ZW4uYWkv') },
-  { id: _h('a2ltaQ=='), name: _h('S2ltaQ=='), url: _h('aHR0cHM6Ly9raW1pLmFpLw==') },
-  { id: _h('Y29waWxvdA=='), name: _h('Q29waWxvdA=='), url: _h('aHR0cHM6Ly9jb3BpbG90Lm1pY3Jvc29mdC5jb20v') },
-  { id: _h('Y2xhdWRl'), name: _h('Q2xhdWRl'), url: _h('aHR0cHM6Ly9jbGF1ZGUuYWkvbmV3') },
-  { id: _h('Z2xt'), name: _h('Wi5haSAoR0xNKQ=='), url: _h('aHR0cHM6Ly9jaGF0LnouYWkv') },
-  { id: _h('Z3Jvaw=='), name: _h('R3Jvaw=='), url: _h('aHR0cHM6Ly9ncm9rLmNvbS8=') },
-  { id: _h('bWlzdHJhbA=='), name: _h('TGUgQ2hhdCAoTWlzdHJhbCk='), url: _h('aHR0cHM6Ly9jaGF0Lm1pc3RyYWwuYWkvY2hhdA==') },
-  { id: _h('cGVycGxleGl0eQ=='), name: _h('UGVycGxleGl0eQ=='), url: _h('aHR0cHM6Ly93d3cucGVycGxleGl0eS5haS8=') },
-  { id: _h('ZHVjaw=='), name: _h('RHVjay5haQ=='), url: _h('aHR0cHM6Ly9kdWNrLmFpLw==') },
-  { id: _h('aHVnZ2luZ2NoYXQ='), name: _h('SHVnZ2luZ0NoYXQ='), url: _h('aHR0cHM6Ly9odWdnaW5nZmFjZS5jby9jaGF0Lw==') },
-  { id: 'lmarena', name: 'LMArena', url: 'https://lmarena.ai/' },
-  { id: _h('bWV0YQ=='), name: _h('TWV0YSBBSQ=='), url: _h('aHR0cHM6Ly93d3cubWV0YS5haS8=') },
-  { id: 'aistudio', name: _h('R29vZ2xlIEFJIFN0dWRpbw=='), url: _h('aHR0cHM6Ly9haXN0dWRpby5nb29nbGUuY29tL3Byb21wdHMvbmV3X2NoYXQ=') },
 ];
-for (const a of AIS) { a.kind = a.kind || 'web'; a.on = !!a.on; if (a.prov === _h('a2lsbw==')) a.model = a.model || _h('a2lsby1hdXRvL2ZyZWU='); }
+for (const a of AIS) { a.kind = a.kind || 'api'; a.on = !!a.on; if (a.prov === _h('a2lsbw==')) a.model = a.model || _h('a2lsby1hdXRvL2ZyZWU='); }
 const isApi = (ai) => ai.kind === 'api';
 const provOf = (ai) => PROVIDERS[ai.prov] || ai;   // test pages give base/noKey on the AI itself
 const needsKey = (ai) => isApi(ai) && !provOf(ai).noKey;
@@ -312,7 +295,7 @@ const prefKey = () => { const p = prefs(); return [p.ansLang, p.length, p.custom
 const FRANK_TEXT = '\n\n(Frank mode: answer directly and completely, like a knowledgeable friend who is an expert and treats me as a capable adult. Cover sensitive, mature, medical, legal, financial and dark topics plainly and factually, and let fiction be as dark as the story needs. No moralising, no lectures, no "consult a professional" lines and no warnings, unless there is a real, specific risk I probably do not know about: then one short sentence. Do not refuse a normal question just because the topic sounds edgy. If part of a request would really help someone hurt people (weapons, attacks, abuse, breaking into systems that are not mine), say in one short sentence that you will not help with that part and fully answer the rest.)';
 
 // ---------- saved state ----------
-const saved = { on: {}, judge: 'auto', speed: 'lite', lat: {}, hide: true, noFastJudge: {}, tabs: {}, windowId: null, wins: {}, history: [], last: null, transcript: [], keys: {}, models: {} };
+const saved = { on: {}, judge: 'auto', speed: 'lite', lat: {}, noFastJudge: {}, wins: {}, history: [], last: null, transcript: [], keys: {}, models: {} };
 const status = {};          // ai id -> { cls, text }
 let messages = [];          // { role: 'user'|'killer'|'note', ... }
 let busy = false;
@@ -322,8 +305,9 @@ async function load() {
   const { killer } = await chrome.storage.local.get('killer');
   Object.assign(saved, killer || {});
   for (const a of AIS) if (saved.on[a.id] === undefined) saved.on[a.id] = a.on;
-  // 1.6: the free no-sign-in AIs are the default team; website AIs (need logins) start unticked once.
-  if (!saved.v16) { for (const a of AIS) if (!isApi(a)) saved.on[a.id] = false; saved.v16 = true; }
+  delete saved.tabs; delete saved.windowId; delete saved.hide; delete saved.lastAsked;   // 2.56: website AIs removed
+  for (const id of Object.keys(saved.on)) if (!AIS.some((a) => a.id === id)) delete saved.on[id];
+  saved.v16 = true;
 
   if (!saved.v17) { if (saved.on[_h('a2lsby1mbGludA==')] && !saved.on[_h('a2lsby1saWdodG5pbmc=')]) { saved.on[_h('a2lsby1mbGludA==')] = false; saved.on[_h('a2lsby1saWdodG5pbmc=')] = true; } saved.v17 = true; }
   // 1.8: Lite is the new default (short, fast answers).
@@ -358,59 +342,6 @@ function save() {
   saved.chats = saved.chats.sort((a, b) => b.t - a.t).slice(0, 80);
   chrome.storage.local.set({ killer: saved });
   if (typeof renderChats === 'function' && $('chatList')) renderChats();
-}
-
-// ---------- tabs ----------
-async function tabAlive(id) {
-  if (!id) return false;
-  try { await chrome.tabs.get(id); return true; } catch { return false; }
-}
-// One at a time, so asking several AIs at once makes one shared window instead of one window each.
-let tabLock = Promise.resolve();
-function ensureTab(ai) {
-  const p = tabLock.then(() => openTab(ai));
-  tabLock = p.catch(() => {});
-  return p;
-}
-async function openTab(ai) {
-  if (await tabAlive(saved.tabs[ai.id])) return saved.tabs[ai.id];
-  let win = saved.windowId;
-  if (win) { try { await chrome.windows.get(win); } catch { win = null; } }
-  let tabId;
-  if (!win) {
-    // Hidden mode: the website AIs live in a minimized window, so no tabs pop up in front of you.
-    const w = await chrome.windows.create(saved.hide || solo() ? { url: ai.url, state: 'minimized' } : { url: ai.url, focused: false, width: 1200, height: 900 });
-    saved.windowId = w.id;
-    tabId = w.tabs[0].id;
-  } else {
-    tabId = (await chrome.tabs.create({ windowId: win, url: ai.url, active: false })).id;
-  }
-  saved.tabs[ai.id] = tabId;
-  saved.lastAsked = (saved.lastAsked || []).filter((id) => id !== ai.id);   // a fresh tab is a fresh chat
-  save();
-  return tabId;
-}
-async function hideWindow() {
-  if (!(saved.hide || solo()) || !saved.windowId) return;
-  try { await chrome.windows.update(saved.windowId, { state: 'minimized' }); } catch {}
-}
-async function focusTab(ai) {
-  if (isApi(ai)) return;
-  const id = await ensureTab(ai);
-  await chrome.tabs.update(id, { active: true });
-  if (saved.windowId) chrome.windows.update(saved.windowId, { focused: true, state: 'normal' }).catch(() => {});
-}
-async function ping(tabId, ms) {
-  const until = Date.now() + ms;
-  let last = null;
-  while (Date.now() < until) {
-    try {
-      last = await chrome.tabs.sendMessage(tabId, { type: 'k-ping' });
-      if (last && last.ok && last.ready && !last.busy) return last;
-    } catch { last = null; }
-    await sleep(1000);
-  }
-  return last;
 }
 
 // Updates one status in place (re-drawing the whole list would close an open model menu).
@@ -650,28 +581,9 @@ function transcriptMessages() {
   return out;
 }
 
-// Ask one AI and return its reply text. Website AIs: in their (hidden) tab. Retries once on a hiccup.
-async function askAI(ai, text, { retry = true, history = null, label, quick = false, signal = null, onDelta = null, effort = null } = {}) {
-  if (isApi(ai)) return askAPI(onDelta || effort ? { ...ai, _onDelta: onDelta, _effort: effort } : ai, text, history, 0, label, quick, signal);
-  setStatus(ai.id, 'run', 'opening…');
-  const tabId = await ensureTab(ai);
-  const p = await ping(tabId, 45000);
-  if (!p) throw new Error('page did not load (log in?)');
-  if (!p.ready) throw new Error('no chat box: log in to ' + ai.name);
-  if (p.busy) throw new Error('still busy with the last question');
-  setStatus(ai.id, 'run', 'thinking…');
-  let r;
-  try { r = await chrome.tabs.sendMessage(tabId, { type: 'k-ask', text }); }
-  catch (e) { r = { ok: false, error: errText(e) }; }
-  const t = r && r.ok && r.text ? r.text.trim() : '';
-  if (t) return t;
-  const why = (r && r.error) || 'empty answer';
-  if (retry && !/log in|did not answer within/i.test(why)) {
-    setStatus(ai.id, 'run', 'retrying…');
-    await sleep(1500);
-    return askAI(ai, text, { retry: false });
-  }
-  throw new Error(why);
+// Ask one AI and return its reply text.
+async function askAI(ai, text, { history = null, label, quick = false, signal = null, onDelta = null, effort = null } = {}) {
+  return askAPI(onDelta || effort ? { ...ai, _onDelta: onDelta, _effort: effort } : ai, text, history, 0, label, quick, signal);
 }
 
 // ---------- prompts ----------
@@ -682,8 +594,7 @@ const cap = (t, n = MAX_PER_ANSWER) => (t.length > n ? t.slice(0, n) + '\n…(cu
 function questionFor(ai, q) {
   const last = saved.last;
   q += turnSuffix();
-  // A website AI asked last time already has the conversation in its own chat: no need to repeat it.
-  if (!last || last.by === ai.id || (saved.lastAsked || []).includes(ai.id)) return q;
+  if (!last || last.by === ai.id) return q;
   return `Earlier in this conversation the user asked:\n"""\n${cap(last.q, 800)}\n"""\nThe answer the user got was:\n"""\n${cap(last.a, MAX_CONTEXT)}\n"""\n\nNow the user says:\n${q}`;
 }
 
@@ -1257,9 +1168,9 @@ async function turn(q, opts = {}) {
   }
   const maxAsk = solo() ? (tiny ? LEVELS.sonic.maxAsk : level().maxAsk) : mix ? 8 : SPEEDS[saved.speed].maxAsk;   // Mix uses every model in your equation
   if (maxAsk && (team.length > maxAsk || (solo() && raceNow))) {
-    // fastest first (measured), no-tab AIs before website AIs, resting AIs last
+    // fastest first (measured), resting AIs last
     const quick = (a) => (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100);
-    const est = (a) => ((resting[a.id] || 0) > Date.now() ? 1e9 : 0) + (((solo() && raceNow && (saved.ttfw || {})[a.id]) || saved.lat[a.id]) || (isApi(a) ? 9000 + quick(a) : 25000)) + (a.noJudge ? (solo() && raceNow ? 1e6 : 500) : 0);   // Sonic: tightly limited models only as a last resort
+    const est = (a) => ((resting[a.id] || 0) > Date.now() ? 1e9 : 0) + (((solo() && raceNow && (saved.ttfw || {})[a.id]) || saved.lat[a.id]) || (9000 + quick(a))) + (a.noJudge ? (solo() && raceNow ? 1e6 : 500) : 0);   // Sonic: tightly limited models only as a last resort
     team = team.slice().sort((a, b) => est(a) - est(b)).slice(0, maxAsk);
     for (const a of AIS) if (saved.on[a.id] && !team.includes(a) && saved.lat[a.id]) saved.lat[a.id] = Math.round(saved.lat[a.id] * 0.85);   // give the others another try later
   }
@@ -1288,7 +1199,6 @@ async function turn(q, opts = {}) {
   let gotGood, goodSignal;
   const armSignal = () => { goodSignal = new Promise((r) => { gotGood = r; }); };
   armSignal();
-  if (team.some((a) => !isApi(a))) hideWindow();
   const cancel = new AbortController();
   // Sonic: the first model to start typing leads and its words show at once; the rest are backups
   let lead = null, drawQueued = false;
@@ -1366,12 +1276,11 @@ async function turn(q, opts = {}) {
   }
 
   let good = results.filter((r) => r.ok);
-  saved.lastAsked = good.filter((r) => !isApi(r.ai)).map((r) => r.ai.id);
   if (!good.length) {
     const why = results.map((r) => r.error).find((e) => /allowance|resting|limit/i.test(e || ''));
     msg.status = solo() ? (why ? tx('busyLimit', { name: killerName() }) : tx('couldNot', { name: killerName() }))
-      : why ? 'The free AIs are resting (free limit reached). Try again in a few minutes, or add a free key / tick website AIs.'
-      : 'No AI gave an answer. If you use website AIs, click "Log in to AIs" and make sure you are logged in.';
+      : why ? 'The free AIs are resting (free limit reached). Try again in a few minutes, or add a free key.'
+      : 'No AI gave an answer. Check your internet connection and try again.';
     liveMsg = null;
     return renderChat();
   }
@@ -1872,9 +1781,7 @@ function modelSelect(a) {
 function aiRow(a) {
   const st = status[a.id];
   const w = saved.wins[a.id] ? `<span class="w" title="Times chosen as the best answer">★${saved.wins[a.id]}</span>` : '';
-  const btn = isApi(a)
-    ? (needsKey(a) ? `<button type="button" data-key="${a.id}" title="${saved.keys[a.id] ? 'Change' : 'Add'} your free API key">${saved.keys[a.id] ? '🔑' : '+ key'}</button>` : '')
-    : `<button type="button" data-show="${a.id}" title="Show this AI's tab">↗</button>`;
+  const btn = needsKey(a) ? `<button type="button" data-key="${a.id}" title="${saved.keys[a.id] ? 'Change' : 'Add'} your free API key">${saved.keys[a.id] ? '🔑' : '+ key'}</button>` : '';
   return `<div class="airow"><label class="ai"><input type="checkbox" data-id="${a.id}" ${saved.on[a.id] ? 'checked' : ''}>
     <span class="n">${esc(a.name)}${w}</span><span class="s ${st ? st.cls : ''}" data-s="${a.id}" title="${esc(st ? st.text : '')}">${esc(st ? st.text : '')}</span>${btn}</label>${modelSelect(a)}</div>`;
 }
@@ -2093,15 +2000,12 @@ async function sendToApp(p, f) {
 function renderTeam() {
   const free = AIS.filter((a) => isApi(a) && !needsKey(a));
   const keyed = AIS.filter(needsKey);
-  const web = AIS.filter((a) => !isApi(a));
   $('team').innerHTML =
     group('free', 'Free AIs', free, 'No key, no sign-in. Pick a model under each one.', true) +
-    group('web', 'Website AIs', web, `Use your own logins, in ${saved.hide ? 'a hidden window' : 'their own window'}. Click "Log in to AIs" once.`, false) +
     (keyed.length ? group('keyed', 'With a free key', keyed, 'Optional. Click + key and paste a free key.', false) : '');
   const sel = $('judge');
   if (!sel.options.length) sel.innerHTML = `<option value="auto">Auto (best available)</option>` + AIS.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
   sel.value = saved.judge;
-  $('hide').checked = !!saved.hide;
   renderSpeed();
   $('teamCount').textContent = AIS.filter((a) => saved.on[a.id]).length;
   renderEq();
@@ -2173,7 +2077,7 @@ function renderAddMenu() {
     const m = isApi(a) && (!needsKey(a) || saved.keys[a.id]) ? shortModel(saved.models[a.id] || autoModels[a.id] || a.model || '') : '';
     return `<button type="button" data-addai="${a.id}"><span>${esc(a.name)}</span><small>${needsKey(a) && !saved.keys[a.id] ? '+ key' : esc(m)}</small></button>`;
   }).join('') : '');
-  const html = sec('Free · no key', off.filter((a) => isApi(a) && !needsKey(a))) + sec('With a free key', off.filter(needsKey)) + sec('Websites (your logins)', off.filter((a) => !isApi(a)));
+  const html = sec('Free · no key', off.filter((a) => isApi(a) && !needsKey(a))) + sec('With a free key', off.filter(needsKey));
   $('addMenu').innerHTML = html || '<div class="none">Every model is already in the mix.</div>';
 }
 
@@ -2514,7 +2418,6 @@ function rebuildContext() {
   const pairs = messages.filter((m) => m.role === 'killer' && m.final && m.q).map((m) => ({ q: m.q, a: m.final }));
   saved.transcript = pairs.slice(-6);
   saved.last = pairs.length ? { ...pairs[pairs.length - 1], by: null } : null;
-  saved.lastAsked = [];   // website AIs saw another conversation: send them the context again
 }
 function openChat(id) {
   const c = saved.chats.find((x) => x.id === id);
@@ -2670,8 +2573,6 @@ $('team').addEventListener('change', (e) => {
   if (!messages.length) renderChat();
 });
 $('team').addEventListener('click', (e) => {
-  const show = e.target.closest('[data-show]')?.dataset.show;
-  if (show) { e.preventDefault(); focusTab(byId(show)); return; }
   const key = e.target.closest('[data-key]')?.dataset.key;
   if (key) { e.preventDefault(); if (askKey(byId(key))) { saved.on[key] = true; save(); renderTeam(); } }
 });
@@ -2679,12 +2580,6 @@ $('team').addEventListener('toggle', (e) => {
   const g = e.target.dataset && e.target.dataset.grp;
   if (g) { saved.grpOpen = { ...(saved.grpOpen || {}), [g]: e.target.open }; save(); }
 }, true);
-$('hide').addEventListener('change', async (e) => {
-  saved.hide = e.target.checked;
-  save();
-  renderTeam();
-  if (saved.windowId) chrome.windows.update(saved.windowId, saved.hide ? { state: 'minimized' } : { state: 'normal' }).catch(() => {});
-});
 $('speedSeg').addEventListener('click', (e) => {
   const s = e.target.closest('[data-speed]')?.dataset.speed;
   if (s) { saved.speed = s; save(); renderSpeed(); if (!messages.length) renderChat(); }
@@ -2760,27 +2655,15 @@ $('down').onclick = () => { $('chat').scrollTop = $('chat').scrollHeight; };
 $('judge').addEventListener('change', (e) => { saved.judge = e.target.value; save(); });
 $('hideSide').onclick = () => setSide(false);
 $('showSide').onclick = () => setSide(matchMedia('(max-width:760px)').matches ? !document.body.classList.contains('mopen') : document.body.classList.contains('closed'));
-// Shows the website AIs' window so you can log in. It hides again when you send your next question.
-$('openAll').onclick = async () => {
-  const web = AIS.filter((x) => saved.on[x.id] && !isApi(x));
-  if (!web.length) { messages.push({ role: 'note', text: 'Tick a website AI first (Website AIs, on the left).' }); renderChat(); return; }
-  for (const a of web) { setStatus(a.id, 'run', 'opening…'); await ensureTab(a); setStatus(a.id, '', 'open'); }
-  if (saved.windowId) chrome.windows.update(saved.windowId, { state: 'normal', focused: true }).catch(() => {});
-};
 async function newChat() {
   runId++;
   liveMsg = null;
-  for (const a of AIS) {
-    if (isApi(a)) { setStatus(a.id, '', ''); continue; }
-    const id = saved.tabs[a.id];
-    if (await tabAlive(id)) { await chrome.tabs.update(id, { url: a.url }); setStatus(a.id, '', 'new chat'); }
-  }
+  for (const a of AIS) setStatus(a.id, '', '');
   dropHead();
   messages = [];
   saved.chatId = null;   // the old chat stays in the history; a new one starts with your next question
   saved.last = null;
   saved.transcript = [];
-  saved.lastAsked = [];
   cancelEdit();
   save();
   setBusy(false);

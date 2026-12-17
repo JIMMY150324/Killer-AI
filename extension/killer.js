@@ -37,8 +37,8 @@ const AIS = window.KILLER_AIS || [
   { id: _h('a2lsby1mbGludA=='), name: _h('RmxpbnQ='), kind: 'api', prov: _h('a2lsbw=='), on: false, prefer: [new RegExp(_h('ZmxpbnQuKmZyZWUk'), 'i')] },
   { id: _h('a2lsby1hdXRv'), name: _h('S2lsbyBBdXRv'), kind: 'api', prov: _h('a2lsbw=='), on: false, prefer: [new RegExp(_h('XmtpbG8tYXV0b1wvZnJlZSQ='), 'i')] },
   // Free, but each needs a free API key from the site.
+  { id: _h('Z2VtaW5pLWFwaQ=='), name: _h('R2VtaW5pIEFQSQ=='), kind: 'api', prov: _h('Z2VtaW5p'), prefer: [new RegExp(_h('Z2VtaW5pLTQtaHlkcm9nZW4oPyEuKihpbWFnZXx0dHN8bGl2ZXxhdWRpb3xlbWJlZCkp'), 'i'), new RegExp(_h('Z2VtaW5pLTNcLjgtZmxhc2goPyEuKihsaXRlfGxpdmV8aW1hZ2V8dHRzfGF1ZGlvKSk='), 'i'), new RegExp(_h('Z2VtaW5pLipmbGFzaCg/IS4qKGxpdGV8bGl2ZSkp'), 'i'), new RegExp(_h('Z2VtaW5p'), 'i')], top: true },   // 2.62: with a free key, the strongest model Killer can use (index 51 at high thinking)
   { id: _h('Z3JvcQ=='), name: _h('R3JvcQ=='), kind: 'api', prov: _h('Z3JvcQ=='), prefer: [new RegExp(_h('bGxhbWEuKjcwYg=='), 'i'), new RegExp(_h('bGxhbWE='), 'i'), new RegExp(_h('cXdlbg=='), 'i')] },
-  { id: _h('Z2VtaW5pLWFwaQ=='), name: _h('R2VtaW5pIEFQSQ=='), kind: 'api', prov: _h('Z2VtaW5p'), prefer: [new RegExp(_h('Z2VtaW5pLipmbGFzaCg/IS4qKGxpdGV8bGl2ZSkp'), 'i'), new RegExp(_h('Z2VtaW5p'), 'i')] },
   { id: _h('b3BlbnJvdXRlcg=='), name: _h('T3BlblJvdXRlcg=='), kind: 'api', prov: _h('b3BlbnJvdXRlcg=='), prefer: [new RegExp(_h('ZGVlcHNlZWsuKjpmcmVlJA=='), 'i'), new RegExp(_h('cXdlbi4qOmZyZWUk'), 'i'), new RegExp(_h('bGxhbWEuKjpmcmVlJA=='), 'i'), /:free$/i] },
   { id: _h('bWlzdHJhbC1hcGk='), name: _h('TWlzdHJhbCBBUEk='), kind: 'api', prov: _h('bWlzdHJhbA=='), prefer: [new RegExp(_h('bWlzdHJhbC0oc21hbGx8bWVkaXVtKS1sYXRlc3Q='), 'i'), new RegExp(_h('bWlzdHJhbA=='), 'i')] },
   { id: _h('Y2VyZWJyYXM='), name: _h('Q2VyZWJyYXM='), kind: 'api', prov: _h('Y2VyZWJyYXM='), prefer: [new RegExp(_h('bGxhbWEuKjcwYg=='), 'i'), new RegExp(_h('cXdlbg=='), 'i'), new RegExp(_h('bGxhbWE='), 'i')] },
@@ -47,7 +47,7 @@ for (const a of AIS) { a.kind = a.kind || 'api'; a.on = !!a.on; if (a.prov === _
 const isApi = (ai) => ai.kind === 'api';
 const provOf = (ai) => PROVIDERS[ai.prov] || ai;   // test pages give base/noKey on the AI itself
 const needsKey = (ai) => isApi(ai) && !provOf(ai).noKey;
-const JUDGE_ORDER = [_h('a2lsby1nbG0='), _h('a2lsby1zdXBlcg=='), _h('a2lsby11bHRyYQ=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('Z2VtaW5pLWFwaQ=='), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];
+const JUDGE_ORDER = [_h('Z2VtaW5pLWFwaQ=='), _h('a2lsby1nbG0='), _h('a2lsby1zdXBlcg=='), _h('a2lsby11bHRyYQ=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];   // 2.62: the free-key model first: much stronger than the no-key ones
 const MAX_PER_ANSWER = 6000;
 // Speed: when to stop waiting for slow AIs (seconds after the 1st / 2nd / 3rd good answer), how many judges
 // (first: two judges race and the first clear vote decides), how long a judge may take, how much of each answer it reads.
@@ -153,7 +153,7 @@ const ENGINES = {
 };
 // 3.1: four levels, lowest to highest: V, R, M, T. Each answers anything; code, 3D models and pictures are in their own menus.
 // T: everything Astra does, NoMistake's full fact-check, a fourth deep expert draft and the 5 strongest models thinking extra deep.
-ENGINES.t = { ...ENGINES.astra, id: 't', verify: true, verifyN: 3, verifyTwo: true, deepTop: 5, drafts: 4, alt3Wait: 25, alt4Wait: 25, grace: 12, mixWait: 70, maxLat: 70, mixCap: 120, settleWait: 45, reviewWait: 60, verifyWait: 80, fixWait: 80 };
+ENGINES.t = { ...ENGINES.astra, id: 't', selfCheck: true, verify: true, verifyN: 3, verifyTwo: true, deepTop: 5, drafts: 4, alt3Wait: 25, alt4Wait: 25, grace: 12, mixWait: 70, maxLat: 70, mixCap: 120, settleWait: 45, reviewWait: 60, verifyWait: 80, fixWait: 80 };
 const LEVELS = {
   v: { ...ENGINES.sonic, id: 'v', head: '', look: 'sonic', ver: '1.0', name: 'Killer V 1.0', short: 'V', tag: 'Instant', icon: LV_ICONS.sonic, mode: 'auto', effort: 'low', desc: '' },
   r: { ...ENGINES.pro, id: 'r', head: '', look: 'pro', ver: '1.0', name: 'Killer R 1.0', short: 'R', tag: 'Everyday', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
@@ -430,6 +430,8 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   const noThink = eff === 'low' && ai.prov === _h('a2lsbw==') && !saved.noFastJudge[model];
   const thinkHard = ['high', 'xhigh', 'max'].includes(eff) && ai.prov === _h('a2lsbw==') && !(saved.noEffort || {})[model];
   const depth = eff === 'high' || (saved.noXhigh || {})[model] ? 'high' : 'xhigh';
+  // 2.62: the free-key service sets thinking with reasoning_effort; on M and T its strongest model always thinks hard
+  const gEffort = ai.prov === _h('Z2VtaW5p') && !(saved.noEffort || {})[model] ? (quick ? 'low' : ai.top && solo() && ['m', 't'].includes(level().id) ? 'high' : ['high', 'xhigh', 'max'].includes(eff) ? 'high' : eff === 'low' ? 'low' : 'medium') : '';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 180000);
   // Cancelled when Killer stops waiting, so a skipped AI doesn't keep the free service busy for the judge.
@@ -441,7 +443,7 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
     r = await fetch(P.chat || P.base + '/chat/completions', {
       method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) },
-      body: JSON.stringify({ model, messages: [...(history || []), { role: 'user', content: text }], ...(noThink ? { reasoning: { enabled: false }, max_tokens: quick ? 20 : fileTurn ? 8000 : SPEEDS[saved.speed].short ? 700 : 4000 } : {}), ...(thinkHard ? { reasoning: { effort: depth } } : {}), ...(live ? { stream: true } : {}) }),
+      body: JSON.stringify({ model, messages: [...(history || []), { role: 'user', content: text }], ...(noThink ? { reasoning: { enabled: false }, max_tokens: quick ? 20 : fileTurn ? 8000 : SPEEDS[saved.speed].short ? 700 : 4000 } : {}), ...(thinkHard ? { reasoning: { effort: depth } } : {}), ...(gEffort ? { reasoning_effort: gEffort } : {}), ...(live ? { stream: true } : {}) }),
     });
     if (r.ok && live && /event-stream/i.test(r.headers.get('content-type') || '')) streamed = await readStream(r, ai._onDelta);
     else j = await r.json().catch(() => ({}));
@@ -1010,6 +1012,7 @@ async function reviewAnswer(q, draft, mixer, good, msg, myRun, pts, skip = null,
     .sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000)));
   if (quick) order = order.slice().sort((a, b) => (saved.lat[a.id] || 9000) - (saved.lat[b.id] || 9000));   // the fastest checker
   let wait = (fileTurn ? (quick ? 60 : 150) : (level().reviewWait || 75)) * 1000 * effScale();
+  if (solo() && level().selfCheck && mixer && mixer.top && !second) order = [mixer, ...order];   // 2.62 T: the strongest model checks its own draft first, then another model
   for (const m of order.slice(0, quick ? 1 : 2)) {
     if (myRun !== runId) return null;
     if (msg._checkUntil) { const left = msg._checkUntil - Date.now(); if (left < 4000) return null; wait = Math.min(wait, left); }   // 2.52: out of checking time
@@ -2869,7 +2872,7 @@ function renderLevel() {
     if (x && !b.dataset.drawn) { b.innerHTML = `<span class="lvi lv-${x.id}">${x.icon}</span>${esc(x.short)}`; b.dataset.drawn = '1'; }
     b.classList.toggle('on', b.dataset.level === L.id);
   }
-  $('levelNote').textContent = L.desc;
+  $('levelNote').textContent = L.desc + (['m', 't'].includes(L.id) && !saved.keys[_h('Z2VtaW5pLWFwaQ==')] ? '\n\n💡 ' + tx('keyBoost') : '');   // 2.62
   $('levelMenu').innerHTML = Object.values(LEVELS).map((x) => `<button type="button" class="lvopt${x.id === L.id ? ' cur' : ''}" data-level="${x.id}" title="${esc(x.desc)}">
       <span class="lvi lvtile lv-${x.id}">${x.icon}</span><span class="lvt"><b>${esc(x.name)}</b><small>${esc(LV_SHORT[x.id] || x.tag)}</small></span><span class="ck">${x.id === L.id ? '✓' : ''}</span></button>`).join('');
 }

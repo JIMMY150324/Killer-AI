@@ -1272,6 +1272,12 @@
   #instBar span{flex:1;min-width:0}
   #instBar .ibgo{flex:none;border:0;border-radius:12px;padding:8px 14px;font-weight:600;color:#fff;background:var(--brand);box-shadow:0 6px 16px rgba(212,18,58,.3)}
   #instBar .ibx{flex:none;background:none;border:0;color:var(--faint);width:30px;height:30px;border-radius:8px;font-size:14px}
+  /* 3.0 levels: C, D3, A, Max, Art */
+  .lv-code{color:#ff8a3d}.meta .by.killer.lv-code{background:rgba(255,138,61,.13)}.meta .by.killer.lv-code i{color:#ff8a3d}.lvseg button.on[data-level="code"]{color:#ff8a3d}body[data-level=code]{--lv:#ff8a3d}body.light[data-level=code]{--lv:#d4580f}body.linux[data-level=code]{--lv:#ff8700}.lvcard.lv-code .lvi{color:#ff8a3d}
+  .lv-d3{color:#2fe0c8}.meta .by.killer.lv-d3{background:rgba(47,224,200,.13)}.meta .by.killer.lv-d3 i{color:#2fe0c8}.lvseg button.on[data-level="d3"]{color:#2fe0c8}body[data-level=d3]{--lv:#2fe0c8}body.light[data-level=d3]{--lv:#0e9c88}body.linux[data-level=d3]{--lv:#29d8d8}.lvcard.lv-d3 .lvi{color:#2fe0c8}
+  .lv-all{color:#6db7ff}.meta .by.killer.lv-all{background:rgba(109,183,255,.13)}.meta .by.killer.lv-all i{color:#6db7ff}.lvseg button.on[data-level="all"]{color:#6db7ff}body[data-level=all]{--lv:#6db7ff}body.light[data-level=all]{--lv:#2b7bd3}body.linux[data-level=all]{--lv:#3b8eea}.lvcard.lv-all .lvi{color:#6db7ff}
+  .lv-max{color:#c79bff}.meta .by.killer.lv-max{background:rgba(199,155,255,.13)}.meta .by.killer.lv-max i{color:#c79bff}.lvseg button.on[data-level="max"]{color:#c79bff}body[data-level=max]{--lv:#c79bff}body.light[data-level=max]{--lv:#8650d4}body.linux[data-level=max]{--lv:#d670d6}.lvcard.lv-max .lvi{color:#c79bff}
+  .lv-art{color:#ff6fb1}.meta .by.killer.lv-art{background:rgba(255,111,177,.13)}.meta .by.killer.lv-art i{color:#ff6fb1}.lvseg button.on[data-level="art"]{color:#ff6fb1}body[data-level=art]{--lv:#ff6fb1}body.light[data-level=art]{--lv:#d63d86}body.linux[data-level=art]{--lv:#ff5fd7}.lvcard.lv-art .lvi{color:#ff6fb1}
 </style>
 </head>
 <body>
@@ -1302,7 +1308,7 @@
       <summary><span data-i18n="settings">Settings</span></summary>
       <div class="inner">
         <div class="lbl soloonly" data-i18n="killerModel">Killer model</div>
-        <div class="seg soloonly lvseg" id="levelSeg"><button type="button" data-level="sonic">Sonic</button><button type="button" data-level="supra">Sonic Supra</button><button type="button" data-level="flash">Flash</button><button type="button" data-level="pro">Pro</button><button type="button" data-level="astra">Astra</button><button type="button" data-level="nomistake" class="nmseg">NoMistake</button></div>
+        <div class="seg soloonly lvseg" id="levelSeg"><button type="button" data-level="code">C</button><button type="button" data-level="d3">D3</button><button type="button" data-level="all">A</button><button type="button" data-level="max">Max</button><button type="button" data-level="art">Art</button></div>
         <div class="speednote soloonly" id="levelNote"></div>
         <div class="lbl soloonly" data-i18n="effortLevel">Effort (for this level)</div>
         <div class="seg soloonly effseg" id="effortSeg"><button type="button" data-effort="low" data-i18n="eff_low">Low</button><button type="button" data-effort="medium" data-i18n="eff_medium">Medium</button><button type="button" data-effort="high" data-i18n="eff_high">High</button><button type="button" data-effort="xhigh" data-i18n="eff_xhigh">Extra</button><button type="button" data-effort="max" data-i18n="eff_max">Max</button></div>

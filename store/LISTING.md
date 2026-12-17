@@ -16,7 +16,7 @@ Upload `dist/killer-ai-<version>.zip`. Make it with `node tools/build-store.mjs`
   Killer.ai is one free AI for questions, code, files, web search, pictures, videos and Roblox Studio.
   No key, no sign-in, no payment.
 
-  • Six levels, from Sonic (first word in under a second) to NoMistake (drafts, checks and three fact-checkers)
+  • Five levels: C for coding, D3 for 3D models, A for everything, Max for the hardest questions and Art for pictures
   • Code mode with file previews, Copy, Save and Open
   • Web search with sources for current facts
   • Pictures, short videos, 3D models and one-page HTML mixes

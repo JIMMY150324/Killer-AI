@@ -24,19 +24,24 @@ On your phone (Android or iPhone): open the Killer web app (see **Killer on your
 
 To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
 
-## The six levels
+## The five levels (3.0)
 
 Pick a level from the model name at the top left, the level chip in the chat box, the cards on the welcome screen,
 or **Settings → Killer model**. Each level has its own colour and icon, and each answer is signed with its level.
+C, D3 and Art also switch on what they are for; A and Max answer anything (and still make pictures or 3D models
+when you ask for them). Picking A or Max after C, D3 or Art switches those modes off again.
 
 | Level | Best for | How it works | Time |
 |---|---|---|---|
-| 💨 **Killer 2.2 Sonic** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and shows the answer word by word. Starts while you pause typing. Told to give the answer first, exactly right, and to work maths out step by step. | often under 1 s |
-| 🚀 **Killer 2.2 Sonic Supra** | strong answers, about twice as fast as Astra | Three expert drafts written at the same time and compared, disagreements worked out, maths solved three ways, a hard check and two fact-checkers. No extra-deep thinking. About 20–26 requests (10–13%). | about 15–45 s |
-| ⚡ **Killer 2.1 Flash** | quick answers | The 4 quickest models answer and the fastest one mixes them, word by word. Maths is solved a second time, and when anything disagrees a quick, sharp check fixes the answer. About 2–4%. | about 5–12 s |
-| 💎 **Killer 2.1 Pro** | everyday use | The 5 best models answer while a quick model plans the answer. Two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts, and a sharp check fixes it against the plan. About 5–7%. | about 15–40 s |
-| ✦ **Killer 2.0 Astra** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 24–30 requests (12–15%). | usually 1.5–3 min (at most about 4) |
-| 🛡 **Killer NoMistake 1.2** | fewest mistakes | Everything Astra 2.0 does (three deep drafts, maths solved three ways), checked twice, then three independent fact-checkers redo every fact, number and line of code. About 13–17%. | about 3–8 min |
+| `</>` **Killer 3.0 C** | coding | UltraCode is on: complete, working files planned first. Every free model answers, three of the strongest each write a full solution, the checker keeps the best, hunts for bugs and runs code checks, and two fact-checkers re-check APIs and numbers. About 10–12% of the free hourly limit. | about 15–45 s, longer for big programs |
+| 🧊 **Killer 3.0 D3** | 3D models | What you describe becomes a 3D model you can turn and download: a plan of its parts, three drafts from different models, an automatic check and a fix by the strongest model. | about 1–3 min |
+| 💎 **Killer 3.0 A** | everything, every day | The 5 best models answer while a quick model plans the answer, two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts and a sharp check fixes it. About 5–7%. | about 15–40 s |
+| ✦ **Killer 3.0 Max** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 12–15%. | about 1.5–3 min |
+| 🎨 **Killer 3.0 Art** | pictures and videos | What you describe becomes pictures: up to three drawn versions, or a realistic photo; pick videos, style and shape in **Create**. Ask for changes in plain words ("make it at night"). | about 15–60 s |
+
+Old saved levels move over by themselves: Astra and NoMistake become Max, the others become A. The notes below
+describe the engines the 3.0 levels are built on (C and D3 use the Supra engine, A and Art the Pro engine, Max the
+Astra engine).
 
 Times depend on how busy the free servers are.
 

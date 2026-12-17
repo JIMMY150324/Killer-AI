@@ -702,7 +702,7 @@ function m3dAsk(q) {
 }
 // 2.49: plan -> several drafts from different models -> automatic check -> the best draft is improved by the strongest model
 async function m3dMake(what, base, myRun, msg) {
-  const lv = level().id, strong = ['supra', 'astra', 'nomistake'].includes(lv), pro = lv === 'pro', n = strong ? 3 : pro ? 2 : 1;
+  const lv = level().id, strong = ['supra', 'astra', 'nomistake', 'code', 'd3', 'max'].includes(lv), pro = ['pro', 'all', 'art'].includes(lv), n = strong ? 3 : pro ? 2 : 1;
   const rank = (a) => { const r = JUDGE_ORDER.indexOf(a.id); return r < 0 ? 99 : r; };
   const quick = drawTeam(n + 3), best = drawTeam(99).sort((a, b) => rank(a) - rank(b));
   const step = (id, ph) => { if (msg) { if (typeof stepTo === 'function') stepTo(msg, id); if (ph) msg.phase = msg.status = ph; if (typeof liveStatus === 'function') liveStatus(msg); } };
@@ -762,7 +762,7 @@ async function m3dTurn(q, opts, d, myRun) {
   const reqStart = useTotal(), t0 = Date.now();
   const msg = { role: 'killer', status: '', phase: '', final: '', q, show: opts.show, level: level().id, effort: curEffort(), t0 };
   const lv3 = level().id;
-  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
+  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake', 'all', 'code', 'd3', 'max', 'art'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
   messages.push(msg); liveMsg = msg;
   msg.phase = msg.status = tx('m3dMaking');
   renderChat();

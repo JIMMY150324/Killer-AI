@@ -5,6 +5,8 @@
 set -u
 APK="$1"; PKG=ai.killer.app; OUT=test-shots; mkdir -p "$OUT"
 fail=0; step() { echo; echo "=== $*"; }
+adb() { timeout 60 command adb "$@"; }   # a lost emulator must not freeze the test
+alive() { [ "$(timeout 10 command adb get-state 2>/dev/null)" = device ] || { echo "FAIL: the emulator stopped (not the app: see the emulator log above)"; exit 2; }; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
 texts() { grep -oE '(text|content-desc|hint)="[^"]+"' | sed -E 's/^[a-z-]+="(.*)"$/\1/' | sort -u; }
 shot() { adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null; }
@@ -17,7 +19,7 @@ adb logcat -c
 step "open"
 adb shell am start -W -n $PKG/.MainActivity | grep -E "Status|TotalTime"
 ok=0
-for i in $(seq 1 30); do sleep 2; if dump | grep -q "Ask Killer anything"; then ok=1; break; fi; done
+for i in $(seq 1 30); do sleep 2; alive; if dump | grep -q "Free usage"; then ok=1; break; fi; done
 shot 1-open
 if [ $ok = 1 ]; then echo "OK: Killer's page is showing"; else echo "FAIL: Killer's page did not appear"; fail=1; fi
 echo "--- what is on screen:"; dump | texts | head -40
@@ -31,13 +33,14 @@ if [ -z "$B" ]; then echo "FAIL: no question box"; fail=1; else
   shot 2-typed
   adb shell input keyevent 66
   got=0
-  for i in $(seq 1 60); do sleep 3; D=$(dump); if echo "$D" | grep -q "391" && echo "$D" | grep -qE "requests? \("; then got=1; break; fi; done
+  for i in $(seq 1 36); do sleep 5; alive; D=$(dump); if echo "$D" | grep -q "391" && echo "$D" | grep -qE "requests? \("; then got=1; break; fi; done
   shot 3-answer
   echo "--- answer screen:"; dump | texts | grep -vE '^(Sonic|Supra|Flash|Pro|Astra|NoMistake)$' | head -40
   if [ $got = 1 ]; then echo "OK: Killer answered (391)"; else echo "FAIL: no finished answer with 391 after 3 minutes"; fail=1; fi
 fi
 
 step "Back button"
+alive
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2
 R=$(adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -1)
@@ -48,6 +51,7 @@ adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 3; shot 4-reopened
 if dump | grep -q "391"; then echo "OK: reopened with the chat kept"; else echo "NOTE: chat not visible after reopening"; fi
 
 step "crashes and JavaScript errors"
+alive
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|AndroidRuntime: .*Exception" "$OUT/logcat.txt" | head -5; then echo "FAIL: the app crashed"; fail=1; else echo "OK: no crash"; fi
 JS=$(grep -E "Capacitor/Console.*(Uncaught|TypeError|ReferenceError|SyntaxError)" "$OUT/logcat.txt" | head -10)

@@ -24,24 +24,23 @@ On your phone (Android or iPhone): open the Killer web app (see **Killer on your
 
 To update after a new version: open `chrome://extensions`, click reload on StudioRelay, then reopen Killer.
 
-## The five levels (1.0)
+## The four levels: V, R, M, T (lowest to highest)
 
 Pick a level from the model name at the top left, the level chip in the chat box, the cards on the welcome screen,
 or **Settings → Killer model**. Each level has its own colour and icon, and each answer is signed with its level.
-C, D3 and Art also switch on what they are for; A and Max answer anything (and still make pictures or 3D models
-when you ask for them). Picking A or Max after C, D3 or Art switches those modes off again.
+Every level answers anything: code, pictures, videos and 3D models are switched on in the **Code** and **Create** menus
+(or just ask for them).
 
 | Level | Best for | How it works | Time |
 |---|---|---|---|
-| `</>` **Killer C 1.0** | coding | UltraCode is on: complete, working files planned first. Every free model answers, three of the strongest each write a full solution, the checker keeps the best, hunts for bugs and runs code checks, and two fact-checkers re-check APIs and numbers. About 10–12% of the free hourly limit. | about 15–45 s, longer for big programs |
-| 🧊 **Killer D3 1.0** | 3D models | What you describe becomes a 3D model you can turn and download: a plan of its parts, three drafts from different models, an automatic check and a fix by the strongest model, in 3.5 min at most. | about 1–2 min |
-| 💎 **Killer A 1.0** | everything, every day | The 5 best models answer while a quick model plans the answer, two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts and a sharp check fixes it. About 5–7%. | about 15–40 s |
-| ✦ **Killer Max 1.0** | the hardest questions | Plans, asks every model (the 4 strongest think extra deep), settles each disagreement, writes three deep expert drafts, solves maths three ways, checks twice and uses three fact-checkers. About 12–15%. | about 1.5–3 min |
-| 🎨 **Killer Art 1.0** | pictures and videos | What you describe becomes pictures: up to three drawn versions, or a realistic photo; pick videos, style and shape in **Create**. Ask for changes in plain words ("make it at night"). | about 15–60 s |
+| 💨 **Killer V 1.0** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and starts while you pause typing. Gives the answer first, exactly right, and works maths out step by step. | often under 1 s |
+| 💎 **Killer R 1.0** | everyday use | The 5 best models answer while a quick model plans the answer. Two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts, and a sharp check fixes it against the plan. About 5–7%. | about 15–40 s |
+| 🚀 **Killer M 1.0** | strong answers, fast | Every free model answers, disagreements are worked out, three of the strongest each write a full expert draft, maths is solved three ways, a hard check (twice if anything was fixed) and two fact-checkers. No extra-deep thinking. About 10–13%. | about 15–45 s |
+| ✦ **Killer T 1.0** | the hardest questions | The 5 strongest models think extra deep, four deep expert drafts, maths solved three ways, always checked twice, then three independent fact-checkers redo every fact, number and line of code. Says so when unsure. About 15–18%. | usually 2–4 min |
 
-Old saved levels move over by themselves: Astra and NoMistake become Max, the others become A. The notes below
-describe the engines the 1.0 levels are built on (C and D3 use the Supra engine, A and Art the Pro engine, Max the
-Astra engine).
+Old saved levels move over by themselves: Sonic becomes V; Flash, Pro, A and Art become R; Supra, C and D3 become M;
+Astra, NoMistake and Max become T. The notes below describe the engines the levels are built on (V uses the Sonic
+engine, R the Pro engine, M the Supra engine, and T the Astra engine with NoMistake's full fact-check and a fourth draft).
 
 Times depend on how busy the free servers are.
 
@@ -133,6 +132,12 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Four levels, V, R, M and T (2.60):**
+- The five levels C, D3, A, Max and Art are replaced by four levels from lowest to highest: **V** (instant), **R** (everyday), **M** (strong and fast) and **T** (strongest). See the table at the top.
+- **T is the new top level:** everything Max (Astra) did, plus NoMistake's full fact-check (every fact, number and line of code redone by three independent checkers), a **fourth** deep expert draft and the 5 strongest models thinking extra deep (Max: 4). The step track shows "Writing four expert drafts".
+- Code, pictures, videos and 3D models no longer have their own levels: switch them on in the **Code** and **Create** menus, or just ask. Every level can do them.
+- Old saved levels move over by themselves.
+
 **Killer.ai Android app (2.58):**
 A real Android app (APK), installed like any other app, with its own icon, splash screen and full screen. It doesn't
 need the website or a computer.
@@ -161,7 +166,7 @@ need the website or a computer.
   (Kazuhiko Arase), loaded only when the 📱 window opens.
 
 **Cleaner and ready for review (2.56):**
-- **Website AIs removed:** the old code that opened ChatGPT, Gemini, Claude and other sites in a hidden window (with your
+- **Website AIs removed:** the old code that opened other AI websites in a hidden window (with your
   logins) is gone. It was switched off since Killer became one model, and it used tab and window access the extension
   doesn't ask for, which store reviewers question. Killer only uses the free AI services, as before; old saved
   website-AI settings are cleaned up on start.

@@ -702,7 +702,7 @@ function m3dAsk(q) {
 }
 // 2.49: plan -> several drafts from different models -> automatic check -> the best draft is improved by the strongest model
 async function m3dMake(what, base, myRun, msg) {
-  const lv = level().id, strong = ['supra', 'astra', 'nomistake', 'code', 'd3', 'max'].includes(lv), pro = ['pro', 'all', 'art'].includes(lv), n = strong ? 3 : pro ? 2 : 1;
+  const lv = level().id, strong = ['supra', 'astra', 'nomistake', 'code', 'd3', 'max', 'm', 't'].includes(lv), pro = ['pro', 'all', 'art', 'r'].includes(lv), n = strong ? 3 : pro ? 2 : 1;
   const rank = (a) => { const r = JUDGE_ORDER.indexOf(a.id); return r < 0 ? 99 : r; };
   const quick = drawTeam(n + 3), best = drawTeam(99).sort((a, b) => rank(a) - rank(b));
   const until = Date.now() + 210000;   // 3.0: a model is ready in about 3.5 min at most, even when the free servers are slow; the best draft is used if the fix runs out of time
@@ -766,7 +766,7 @@ async function m3dTurn(q, opts, d, myRun) {
   const reqStart = useTotal(), t0 = Date.now();
   const msg = { role: 'killer', status: '', phase: '', final: '', q, show: opts.show, level: level().id, effort: curEffort(), t0 };
   const lv3 = level().id;
-  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake', 'all', 'code', 'd3', 'max', 'art'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
+  msg.steps = [...(['pro', 'supra', 'astra', 'nomistake', 'all', 'code', 'd3', 'max', 'art', 'r', 'm', 't'].includes(lv3) && !d.base ? ['m3dplan'] : []), 'm3dbuild', 'm3dcheck', ...(lv3 !== 'flash' && lv3 !== 'sonic' && lv3 !== 'v' ? ['m3dfix'] : []), 'answer'];   // 2.49: the step track
   messages.push(msg); liveMsg = msg;
   msg.phase = msg.status = tx('m3dMaking');
   renderChat();

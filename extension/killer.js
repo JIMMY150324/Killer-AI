@@ -150,15 +150,16 @@ const ENGINES = {
   astra: { id: 'astra', effort: 'high', icon: LV_ICONS.astra, ver: '2.0', name: 'Killer 2.0 Astra', short: 'Astra', tag: 'Strongest', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 3, enough: 4, grace: 10, mixWait: 60, maxLat: 60, mixCap: 110, settleWait: 40, reviewWait: 55, verifyWait: 70, fixWait: 70, earlyVerify: true, dualMix: true, drafts: 3, alt3Wait: 20, altWait: 25, blindSolve: true, solveTwo: true, verifyTwo: true, verifyN: 3, review2Always: true, deepTop: 4, deepMix: true, sharpCheck: true, verify: 'light', skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, liveDraft: true, desc: 'Strongest (2.0). Plans what a perfect answer needs, asks every free model (the 4 strongest think extra deep) and works out each point they disagree on. Three of the strongest models each write a full expert answer with deep thinking, and for maths, logic and puzzles two more solve the problem again from scratch without seeing the others. The checker compares them all, keeps the best and hunts for hidden mistakes, then checks a second time on every real question, while three fact-checkers re-check the key facts, numbers and code. You can read the draft while it is checked. Usually 1.5–3 min, at most about 4 min; about 12–15% of the hourly free limit (around 24–30 requests).' },
   nomistake: { id: 'nomistake', effort: 'high', icon: LV_ICONS.nomistake, ver: '1.2', name: 'Killer NoMistake 1.2', short: 'NoMistake', tag: 'Fewest mistakes', speed: 'smart', maxAsk: 12, extra: true, noBusyWait: true, core: 2, enough: 3, grace: 20, mixWait: 80, maxLat: 70, dualMix: true, drafts: 3, alt3Wait: 25, altWait: 30, blindSolve: true, solveTwo: true, verifyN: 3, review2Always: true, sharpCheck: true, deepTop: 3, deepMix: true, skipAgree: true, review: true, review2: true, compare: true, plan: true, settle: true, verify: true, liveDraft: true, desc: "Fewest mistakes (1.2). Every free model answers (the 3 strongest think extra deep) while a plan lists what a perfect answer needs, and each disagreement is worked out. Three of the strongest models each write a full answer with deep thinking, and for maths, logic and puzzles two more solve the problem again from scratch. It is checked twice, then three independent fact-checkers redo every fact, number and line of code, and anything they find is fixed. Says so when it is unsure instead of guessing. Up to 3–8 min; about 13–17% of the hourly free limit." },
 };
-// 3.0: five levels. C, D3 and Art also switch on what they are for (UltraCode, 3D models, pictures); A and Max answer anything.
+// 3.1: four levels, lowest to highest: V, R, M, T. Each answers anything; code, 3D models and pictures are in their own menus.
+// T: everything Astra does, NoMistake's full fact-check, a fourth deep expert draft and the 5 strongest models thinking extra deep.
+ENGINES.t = { ...ENGINES.astra, id: 't', verify: true, verifyN: 3, verifyTwo: true, deepTop: 5, drafts: 4, alt3Wait: 25, alt4Wait: 25, grace: 12, mixWait: 70, maxLat: 70, mixCap: 120, settleWait: 45, reviewWait: 60, verifyWait: 80, fixWait: 80 };
 const LEVELS = {
-  code: { ...ENGINES.supra, id: 'code', head: '', look: 'supra', ver: '1.0', name: 'Killer C 1.0', short: 'C', tag: 'Coding', icon: LV_ICONS.code, mode: 'code', effort: 'medium', desc: '' },
-  d3: { ...ENGINES.supra, id: 'd3', head: '', look: 'sonic', ver: '1.0', name: 'Killer D3 1.0', short: 'D3', tag: '3D', icon: LV_ICONS.d3, mode: 'm3d', effort: 'medium', desc: '' },
-  all: { ...ENGINES.pro, id: 'all', head: '', look: 'pro', ver: '1.0', name: 'Killer A 1.0', short: 'A', tag: 'All', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
-  max: { ...ENGINES.astra, id: 'max', head: '', look: 'astra', ver: '1.0', name: 'Killer Max 1.0', short: 'Max', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
-  art: { ...ENGINES.pro, id: 'art', head: '', look: 'flash', ver: '1.0', name: 'Killer Art 1.0', short: 'Art', tag: 'Art', icon: LV_ICONS.art, mode: 'pic', effort: 'medium', desc: '' },
+  v: { ...ENGINES.sonic, id: 'v', head: '', look: 'sonic', ver: '1.0', name: 'Killer V 1.0', short: 'V', tag: 'Instant', icon: LV_ICONS.sonic, mode: 'auto', effort: 'low', desc: '' },
+  r: { ...ENGINES.pro, id: 'r', head: '', look: 'pro', ver: '1.0', name: 'Killer R 1.0', short: 'R', tag: 'Everyday', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
+  m: { ...ENGINES.supra, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
+  t: { ...ENGINES.t, id: 't', head: '', look: 'astra', ver: '1.0', name: 'Killer T 1.0', short: 'T', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
 };
-const baseLevel = () => LEVELS[saved.level] || LEVELS.all;
+const baseLevel = () => LEVELS[saved.level] || LEVELS.r;
 // one short line per level for the level menu (the full description is its tooltip)
 const LV_SHORT = { sonic: 'Instant 2.2. Under 1 s, answer first, maths worked out. Uses about 1%.', supra: 'Fast: three expert drafts compared, maths solved 3 ways, two fact-checkers. 15–45 s, about 11%.', flash: 'Fastest mix, maths solved twice, checked when unsure. 5–12 s, about 3%.', pro: 'Everyday. Two drafts, maths solved twice, facts re-checked. 15–40 s, about 6%.', astra: 'Strongest. Three deep expert drafts, maths solved 3 ways, checked twice, three fact-checkers. 1.5–3 min, about 13%.', nomistake: "Fewest mistakes. Three deep drafts, maths solved 3 ways, checked twice, three fact-checkers. 3–8 min." };
 const level = () => { let L = baseLevel(); const b = solo() && EFFORT_BOOST[effortOf(L)]; if (b) L = { ...L, ...b(L) }; return solo() && ultraCode() ? { ...L, ...ULTRA_BOOST(L) } : L; };
@@ -329,7 +330,7 @@ async function load() {
   if (!saved.v18) { saved.speed = 'lite'; saved.v18 = true; }
   if (!SPEEDS[saved.speed]) saved.speed = 'lite';
   if (saved.level === 'sonic10') saved.level = 'sonic';   // 2.38: Sonic 2.1.10 was removed
-  if (!LEVELS[saved.level]) saved.level = ['astra', 'nomistake'].includes(saved.level) ? 'max' : 'all';   // 3.0: the old levels became C, D3, A, Max and Art
+  if (!LEVELS[saved.level]) saved.level = { sonic: 'v', flash: 'r', pro: 'r', all: 'r', art: 'r', supra: 'm', code: 'm', d3: 'm', astra: 't', nomistake: 't', max: 't' }[saved.level] || 'r';   // 3.1: the old levels became V, R, M and T
   // 2.0: many chats. The old single chat becomes the first one.
   if (!Array.isArray(saved.chats)) {
     const old = Array.isArray(saved.history) ? saved.history.filter((m) => m.role !== 'killer' || m.final) : [];
@@ -724,7 +725,7 @@ const LEVEL_STYLE = {
 LEVEL_STYLE.nomistake = 'Write it the way a careful world-class expert would, with zero mistakes. Start with the direct answer in one or two sentences, the key fact in **bold**. Then explain precisely, step by step, with the exact numbers, names and units. Check every fact, calculation and line of code before writing it. If something is uncertain, unknown or depends on details you do not have, say so plainly and briefly instead of guessing; never invent facts, numbers, sources, functions or APIs.';
 LEVEL_STYLE.astra = 'Write it the way a world-class expert would. Start with the direct answer in one or two sentences with the key fact in **bold**. Then explain clearly and precisely: the reasoning or steps that matter, exact numbers, names and units, edge cases and common mistakes, and complete, working code in code blocks with the language (say in one line where each piece goes). Use headings, lists or a small table only where they make it easier to follow. Be complete but never padded: every sentence must add something. No filler and no emojis.';
 LEVEL_STYLE.supra = LEVEL_STYLE.astra;   // 2.41 Sonic Supra writes like Astra
-Object.assign(LEVEL_STYLE, { all: LEVEL_STYLE.pro, art: LEVEL_STYLE.pro, code: LEVEL_STYLE.astra, d3: LEVEL_STYLE.astra, max: LEVEL_STYLE.astra });   // 3.0
+Object.assign(LEVEL_STYLE, { r: LEVEL_STYLE.pro, m: LEVEL_STYLE.astra, t: LEVEL_STYLE.nomistake, all: LEVEL_STYLE.pro, art: LEVEL_STYLE.pro, code: LEVEL_STYLE.astra, d3: LEVEL_STYLE.astra, max: LEVEL_STYLE.astra });   // 3.0
 const SONIC_HINT = '\n\n(Answer directly and get it exactly right: the answer first, then only what helps. For maths or logic, work it out step by step before giving the result.)';   // 2.53 Sonic 2.2
 const answerStyle = () => (solo() && level().agreeSkip && !fileTurn && LEVEL_STYLE[level().id] ? `\n\n(${LEVEL_STYLE[level().id]})` : '');   // Flash/Pro 2.0
 const mixStyle = () => (solo() && !fileTurn && LEVEL_STYLE[level().id] ? ' ' + LEVEL_STYLE[level().id] : '');
@@ -795,7 +796,7 @@ const solveWorth = (q) => { q = String(q || ''); return !isSmallTalk(q) && q.len
 const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If a final result differs from the draft's, do not just pick one or follow the majority: work the problem out yourself step by step and keep whichever is right. If they agree, use them as a check.)` : '');
 async function blindSolve(q, good, which = 0) {   // 2.51: which = 1 for a second, separate solver (Astra 2.0)
   const ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text));   // only models that just answered (so they work right now)
-  const from = level().drafts >= 3 ? 3 : 2, m = which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // not one of the models already writing a draft
+  const from = level().drafts >= 3 ? level().drafts : 2, m = which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // not one of the models already writing a draft
   if (which && !m) return null;
   if (!m) return null;
   try {
@@ -1328,7 +1329,7 @@ async function turn(q, opts = {}) {
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
     if (pts) msg.conflicts = pts.length;
     if (pts && pts.length && level().settle) await settlePoints(q, good, pts, msg, myRun);   // Astra: each disputed point is worked out (1 request)
-    if (planP && !agreeAll) await Promise.race([planP, sleep(['astra', 'nomistake', 'max'].includes(level().id) ? 8000 : 2500)]);
+    if (planP && !agreeAll) await Promise.race([planP, sleep(['astra', 'nomistake', 'max', 't'].includes(level().id) ? 8000 : 2500)]);
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
     let res;
     if (agreeAll) {   // the strongest model that answered (the one that would have mixed)
@@ -1339,6 +1340,7 @@ async function turn(q, opts = {}) {
       // 2.43 Supra: a second strong model writes its own full answer at the same time; the checker gets both
       const altP = solo() && level().dualMix && !fileTurn ? altMix(q, good, msg, myRun, pts) : null;
       const alt3P = solo() && level().drafts >= 3 && !fileTurn ? altMix(q, good, msg, myRun, pts, 2) : null;   // 2.50 Supra: a third expert draft
+      const alt4P = solo() && level().drafts >= 4 && !fileTurn ? altMix(q, good, msg, myRun, pts, 3) : null;   // 3.1 T: a fourth expert draft
       const solveP = solo() && level().blindSolve && !fileTurn && solveWorth(msg.q || q) ? blindSolve(msg.q || q, good) : null;
       const solve2P = solveP && level().solveTwo ? blindSolve(msg.q || q, good, 1) : null;   // 2.51 Astra 2.0: two separate solvers   // the question itself, without the web results   // 2.47 Astra 1.9
       res = await combineAll(q, good, msg, myRun, pts);
@@ -1353,6 +1355,8 @@ async function turn(q, opts = {}) {
         if (alt && alt.by !== res.by && !sameText(alt.text, res.text)) { turnAlt = cap(alt.text, 9000); msg.dual = true; }
         const a3 = alt3P ? await Promise.race([alt3P, sleep((level().alt3Wait || 2) * 1000 * effScale())]) : null;   // already written by now, or it is too slow to wait for
         if (a3 && a3.by !== res.by && !sameText(a3.text, res.text) && !(alt && sameText(a3.text, alt.text))) { turnAlt = (turnAlt ? turnAlt + '\n\n=== A THIRD DRAFT (written separately by a third strong model) ===\n' : '') + cap(a3.text, 7000); msg.dual = true; msg.drafts = turnAlt.includes('A THIRD DRAFT') ? 3 : 2; }
+        const a4 = alt4P ? await Promise.race([alt4P, sleep((level().alt4Wait || 2) * 1000 * effScale())]) : null;
+        if (a4 && a4.by !== res.by && !sameText(a4.text, res.text) && !(alt && sameText(a4.text, alt.text)) && !(a3 && sameText(a4.text, a3.text))) { turnAlt = (turnAlt ? turnAlt + '\n\n=== A FOURTH DRAFT (written separately by a fourth strong model) ===\n' : '') + cap(a4.text, 6000); msg.dual = true; msg.drafts = (msg.drafts || 1) + 1; }
       }
     }
     if (myRun !== runId) { msg.status = tx('stopped'); if (liveMsg === msg) liveMsg = null; return renderChat(true); }
@@ -2153,7 +2157,7 @@ function stepsFor(m) {
   const s = ['ask'];
   if (L.compare) s.push('compare');
   if (L.settle) s.push('settle');
-  s.push(L.drafts >= 3 ? 'tri' : L.dualMix ? 'dual' : 'mix');
+  s.push(L.drafts >= 4 ? 'quad' : L.drafts >= 3 ? 'tri' : L.dualMix ? 'dual' : 'mix');
   if (L.review) s.push('check');
   if (L.review2) s.push('check2');
   if (L.verify) s.push('facts');
@@ -2161,7 +2165,7 @@ function stepsFor(m) {
   return s;
 }
 // 2.52: after the draft is written, all the checks together get at most this many seconds (x1.5 for code and files)
-const CHECK_BUDGET = { flash: 30, pro: 60, supra: 75, astra: 150, nomistake: 210, all: 60, art: 60, code: 75, d3: 75, max: 150 };
+const CHECK_BUDGET = { r: 60, m: 75, t: 240, flash: 30, pro: 60, supra: 75, astra: 150, nomistake: 210, all: 60, art: 60, code: 75, d3: 75, max: 150 };
 // 2.52: "Use this answer now": the draft on screen becomes the answer, the remaining checks are skipped
 function finishNow(m) {
   const r = m && m._res;
@@ -2181,7 +2185,7 @@ function finishNow(m) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-finishnow]'); if (b) { const m = messages[+b.dataset.finishnow]; finishNow(m); } });
 // 2.48: how long each step takes, and an estimate of the time left (learned from your own past answers on each level)
-const STEP_DEFAULT = { sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8, facts: 5 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 35, compare: 5, settle: 12, mix: 35, check: 22, check2: 20, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
+const STEP_DEFAULT = { v: { ask: 2 }, r: { ask: 10, mix: 12, check: 8, facts: 5 }, m: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, t: { ask: 40, compare: 6, settle: 14, mix: 40, check: 25, check2: 22, facts: 20 }, sonic: { ask: 2 }, flash: { ask: 3, mix: 4, check: 3 }, pro: { ask: 10, mix: 12, check: 8, facts: 5 }, supra: { ask: 10, compare: 3, settle: 6, mix: 12, check: 9, check2: 6, facts: 3 }, astra: { ask: 35, compare: 5, settle: 12, mix: 35, check: 22, check2: 20, facts: 8 }, nomistake: { ask: 35, compare: 6, settle: 15, mix: 35, check: 25, check2: 20, facts: 20 }, any: { m3dplan: 12, m3dbuild: 45, m3dcheck: 1, m3dfix: 50 } };
 Object.assign(STEP_DEFAULT, { all: STEP_DEFAULT.pro, art: STEP_DEFAULT.pro, code: STEP_DEFAULT.supra, d3: STEP_DEFAULT.supra, max: STEP_DEFAULT.astra });   // 3.0
 function stepTo(m, s) {
   if (m.step === s) return;
@@ -2195,14 +2199,14 @@ function stepsDone(m) {
   stepTo(m, 'answer'); m._stepsDone = true;
   if (!solo() || m.memo || m.quick || !m.level || !m.stepMs) return;
   const A = (saved.stepAvg = saved.stepAvg || {}), a = (A[m.level] = A[m.level] || { n: 0, s: {} }), k = a.n ? 0.3 : 1;
-  for (const id of stepsFor(m)) if (id !== 'answer') { const key = id === 'dual' || id === 'tri' ? 'mix' : id, v = (m.stepMs[key] || 0) / 1000; a.s[key] = Math.round(((1 - k) * (a.s[key] || 0) + k * v) * 10) / 10; }
+  for (const id of stepsFor(m)) if (id !== 'answer') { const key = id === 'dual' || id === 'tri' || id === 'quad' ? 'mix' : id, v = (m.stepMs[key] || 0) / 1000; a.s[key] = Math.round(((1 - k) * (a.s[key] || 0) + k * v) * 10) / 10; }
   a.n = Math.min(a.n + 1, 99);
 }
 const stepAvg = (lv, id) => { const a = (saved.stepAvg || {})[lv]; if (a && a.n) return a.s[id] || 0; return ((STEP_DEFAULT[lv] || {})[id] || STEP_DEFAULT.any[id] || 0) * (['check2', 'facts', 'settle'].includes(id) ? 0.6 : 1); };
 const fmtSecs = (sec) => sec < 60 ? tx('st_sec', { n: sec < 20 ? Math.max(1, Math.round(sec)) : Math.round(sec / 5) * 5 }) : tx('st_min', { n: (Math.round(sec / 30) / 2).toLocaleString(uiLang()) });
 function timeLeft(m, list, i) {
   if (!solo() || !m.level) return '';
-  const key = (id) => (id === 'dual' || id === 'tri' ? 'mix' : id), cur = key(list[i]);
+  const key = (id) => (id === 'dual' || id === 'tri' || id === 'quad' ? 'mix' : id), cur = key(list[i]);
   const spent = m.step ? (Date.now() - (m._stepAt || Date.now())) / 1000 : m.t0 ? (Date.now() - m.t0) / 1000 : 0;
   let left = Math.max(list[i] === 'answer' ? 0 : 2, stepAvg(m.level, cur) - spent);
   for (const id of list.slice(i + 1)) if (id !== 'answer') left += stepAvg(m.level, key(id));
@@ -2219,6 +2223,7 @@ function stepsHtml(m) {
   let cur = m.step || 'ask';
   if (cur === 'mix' && list.includes('dual')) cur = 'dual';
   if (cur === 'mix' && list.includes('tri')) cur = 'tri';
+  if (cur === 'mix' && list.includes('quad')) cur = 'quad';
   let i = list.indexOf(cur); if (i < 0) i = 0;
   const seen = (m._seen = m._seen || []); if (!seen.includes(list[i])) seen.push(list[i]);
   const label = (id) => id === 'ask' ? tx(L.race ? 'st_race' : L.plan ? 'st_askPlan' : 'st_ask') : tx('st_' + id);

@@ -128,6 +128,23 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Killer.ai Android app (2.58):**
+A real Android app (APK), installed like any other app, with its own icon, splash screen and full screen. It doesn't
+need the website or a computer.
+- **Install on your phone:** open https://github.com/JIMMY150324/Killer-AI/releases/latest, tap **Killer.ai.apk**, open
+  the download and tap **Install**. The first time, Android asks you to allow installing apps from your browser: allow it.
+- **Like a normal app:** the Back button closes what is open (a window, a menu, the preview, the sidebar) and then goes
+  to the home screen. Save, Download and Export open Android's share sheet (save to Files or Drive, or send it). The
+  status bar matches the dark or light theme. Killer's files are inside the app, so it starts instantly.
+- **How it is built:** the `Killer.ai Android app` workflow wraps the same files as the extension and web app with
+  Capacitor (`android-app/`), signs the APK and, on `main`, publishes it as a release. Nothing to install on a computer.
+- **Updates that install over the old app (once):** an APK can only replace an installed one if both are signed with the
+  same key. Add two repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_B64` (the
+  keystore, base64) and `ANDROID_KEYSTORE_PASSWORD`. Without them each version has a new key, and updating means
+  uninstalling the old app first (which deletes its chats).
+- **iPhone:** Apple only allows apps from the App Store (a Mac and a paid Apple developer account). On iPhone, use the
+  web app with **Add to Home Screen**.
+
 **Easy to put on your phone (2.57):**
 - **📱 on your computer:** press 📱 in Killer's top bar (or **📱 Killer.ai on your phone** in the toolbar popup). A QR code
   appears: point your phone's camera at it and tap the link. No typing.

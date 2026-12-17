@@ -29,6 +29,10 @@
   if (isExt) return;
   document.documentElement.classList.add('web');
   if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
+  // the Android app (2.58): the same page inside a native app (Capacitor), which adds window.Capacitor before this runs
+  const Cap = window.Capacitor;
+  const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  if (native) document.documentElement.classList.add('native', 'standalone');
 
   // ---- chrome.storage.local on IndexedDB (no 5 MB limit like localStorage) ----
   const DB = 'killer', OS = 'kv';
@@ -108,8 +112,56 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lockPreview); else lockPreview();
 
   // ---- installable web app: works offline once opened (the models still need the internet) ----
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // (not in the Android app: its files are inside the app, and a cache would keep showing the old version after an update)
+  if (!native && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 
+  if (native) nativeApp(Cap);
 })();
+
+// ---- the Android app: what a normal app does ----
+function nativeApp(Cap) {
+  const plug = (n) => (Cap.registerPlugin ? Cap.registerPlugin(n) : (Cap.Plugins || {})[n]);
+  const App = plug('App'), Fs = plug('Filesystem'), Share = plug('Share'), Bars = plug('SystemBars');
+
+  // Save and Download: an app's web page can't download files, so they go to Android's share sheet
+  // (Save to Files or Drive, send in a chat, open in another app)
+  const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+  async function shareFile(href, name) {
+    try {
+      const blob = await (await fetch(href)).blob();
+      const path = 'share/' + (name || 'killer-file').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120);
+      const { uri } = await Fs.writeFile({ path, data: await toB64(blob), directory: 'CACHE', recursive: true });
+      await Share.share({ title: name, files: [uri], dialogTitle: name });
+    } catch (e) {
+      if (!/cancel/i.test(String((e && e.message) || e)) && typeof flash === 'function') flash('Could not save ' + (name || 'the file') + '.');
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[download]');
+    if (!a || !/^(blob:|data:)/.test(a.href)) return;
+    e.preventDefault(); e.stopPropagation();
+    shareFile(a.href, a.getAttribute('download'));
+  }, true);
+
+  // Back button: closes what is open (a window, a menu, the preview, the sidebar), else goes to the home screen
+  const $ = (id) => document.getElementById(id);
+  const shown = (el) => el && !el.hidden && el.offsetParent !== null;
+  if (App && App.addListener) App.addListener('backButton', () => {
+    const modal = [...document.querySelectorAll('.modal')].find((m) => !m.hidden);
+    if (modal) { modal.hidden = true; return; }
+    const menu = [$('levelMenu'), $('usagePop'), ...document.querySelectorAll('.addmenu')].find(shown);
+    if (menu) { menu.hidden = true; return; }
+    if (document.body.classList.contains('pvopen') && typeof closePreview === 'function') { closePreview(); return; }
+    if (document.body.classList.contains('mopen')) { document.body.classList.remove('mopen'); return; }
+    App.minimizeApp ? App.minimizeApp() : App.exitApp();
+  });
+
+  // status bar icons follow the theme: white on the dark theme, dark on the light one
+  if (Bars && Bars.setStyle) {
+    const style = () => Bars.setStyle({ style: document.body.classList.contains('light') ? 'LIGHT' : 'DARK' }).catch(() => {});
+    const start = () => { style(); new MutationObserver(style).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "killer-ai-android",
+  "private": true,
+  "description": "Killer.ai as an Android app: the same Killer page in a native app (Capacitor). Built by the Killer.ai Android app workflow.",
+  "scripts": {
+    "prepare-www": "node tools/prepare.mjs www",
+    "patch-android": "node tools/prepare.mjs android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

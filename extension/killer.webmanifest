@@ -1,0 +1,19 @@
+{
+  "name": "Killer",
+  "short_name": "Killer",
+  "description": "One free AI model for questions, code, pictures, videos and files. No key, no sign-in.",
+  "id": "./killer.html",
+  "start_url": "./killer.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/killer-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/killer-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/killer-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/killer.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

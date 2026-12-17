@@ -2500,6 +2500,7 @@ function ago(t) {
 }
 function renderChats() {
   const f = ($('chatSearch').value || '').trim().toLowerCase();
+  if (!saved.chats) return;   // not loaded yet: load() draws the list
   const list = saved.chats.filter((c) => !f || (c.title || '').toLowerCase().includes(f)
     || (c.messages || []).some((m) => String(m.text || m.final || '').toLowerCase().includes(f)));
   $('chatCount').textContent = saved.chats.length;

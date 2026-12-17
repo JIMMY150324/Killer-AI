@@ -36,7 +36,7 @@ Every level answers anything: code, pictures, videos and 3D models are switched 
 | 💨 **Killer V 1.0** | instant answers | Asks only the quickest model (1 request, about 1% of the free hourly limit) and starts while you pause typing. Gives the answer first, exactly right, and works maths out step by step. | often under 1 s |
 | 💎 **Killer R 1.0** | everyday use | The 5 best models answer while a quick model plans the answer. Two strong models each write a full draft, maths is solved a second time, a fact-checker re-checks the key facts, and a sharp check fixes it against the plan. About 5–7%. | about 15–40 s |
 | 🚀 **Killer M 1.0** | strong answers, fast | Every free model answers, disagreements are worked out, three of the strongest each write a full expert draft, maths is solved three ways, a hard check (twice if anything was fixed) and two fact-checkers. No extra-deep thinking. About 10–13%. | about 15–45 s |
-| ✦ **Killer T 1.0** | the hardest questions | The 5 strongest models think extra deep, four deep expert drafts, maths solved three ways, always checked twice, then three independent fact-checkers redo every fact, number and line of code. Says so when unsure. About 15–18%. | usually 2–4 min |
+| ✦ **Killer T 1.3** | the hardest questions | The 5 strongest models think extra deep, four deep expert drafts, maths solved three ways, always checked twice, then three independent fact-checkers redo every fact, number and line of code. Says so when unsure. About 15–18%. | usually 2–4 min |
 
 Old saved levels move over by themselves: Sonic becomes V; Flash, Pro, A and Art become R; Supra, C and D3 become M;
 Astra, NoMistake and Max become T. The notes below describe the engines the levels are built on (V uses the Sonic
@@ -131,6 +131,11 @@ The service doesn't report what is left, so requests from other apps or devices 
 count but Killer can't see them. If the service refuses before 200, the meter shows 100% and says so.
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
+
+**Killer T 1.3 (2.64):**
+- With the free key, T now asks the strongest model for its deepest thinking (about 54 on the public intelligence index, against 51 at high). If the service refuses that setting, Killer steps down to high once and remembers it, so nothing breaks.
+- T writes all its drafts, solves and first check with the strongest model, so on hard questions it uses about 8 of the key's free requests per answer.
+- Without a key, T works as in 2.63: no free no-key model is strong enough to reach 50.
 
 **Killer sees how hard each question is (2.63):**
 - Before answering, Killer guesses from the words alone (no extra request) whether a question is **easy**, **normal**, **hard** or **very hard**, and shows it as a coloured chip on the step track.

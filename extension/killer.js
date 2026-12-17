@@ -159,7 +159,7 @@ const LEVELS = {
   v: { ...ENGINES.sonic, id: 'v', head: '', look: 'sonic', ver: '1.0', name: 'Killer V 1.0', short: 'V', tag: 'Instant', icon: LV_ICONS.sonic, mode: 'auto', effort: 'low', desc: '' },
   r: { ...ENGINES.pro, id: 'r', head: '', look: 'pro', ver: '1.0', name: 'Killer R 1.0', short: 'R', tag: 'Everyday', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
   m: { ...ENGINES.supra, selfCheck: true, mixHigh: true, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
-  t: { ...ENGINES.t, id: 't', head: '', look: 'astra', ver: '1.0', name: 'Killer T 1.0', short: 'T', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
+  t: { ...ENGINES.t, id: 't', head: '', look: 'astra', ver: '1.3', name: 'Killer T 1.3', short: 'T', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.r;
 // one short line per level for the level menu (the full description is its tooltip)
@@ -432,7 +432,7 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   const thinkHard = ['high', 'xhigh', 'max'].includes(eff) && ai.prov === _h('a2lsbw==') && !(saved.noEffort || {})[model];
   const depth = eff === 'high' || (saved.noXhigh || {})[model] ? 'high' : 'xhigh';
   // 2.62: the free-key service sets thinking with reasoning_effort; on M and T its strongest model always thinks hard
-  const gEffort = ai.prov === _h('Z2VtaW5p') && !(saved.noEffort || {})[model] ? (quick ? 'low' : ai.top && solo() && ['m', 't'].includes(level().id) ? 'high' : ['high', 'xhigh', 'max'].includes(eff) ? 'high' : eff === 'low' ? 'low' : 'medium') : '';
+  const gEffort = ai.prov === _h('Z2VtaW5p') && !(saved.noEffort || {})[model] ? (quick ? 'low' : ai.top && solo() && level().id === 't' && !(saved.gNoXhigh || {})[model] ? 'xhigh' : ai.top && solo() && ['m', 't'].includes(level().id) ? 'high' : ['high', 'xhigh', 'max'].includes(eff) ? 'high' : eff === 'low' ? 'low' : 'medium') : '';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 180000);
   // Cancelled when Killer stops waiting, so a skipped AI doesn't keep the free service busy for the judge.
@@ -456,6 +456,7 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   if (!r.ok) {
     const msg = String((j.error && (j.error.message || j.error)) || j.message || 'HTTP ' + r.status);
     if (noThink && r.status === 400) { saved.noFastJudge[model] = true; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
+    if (gEffort && r.status === 400) { if (gEffort === 'xhigh') saved.gNoXhigh = { ...(saved.gNoXhigh || {}), [model]: true }; else saved.noEffort = { ...(saved.noEffort || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }   // 2.64: thinking setting refused: step down once and remember
     if (thinkHard && r.status === 400 && depth === 'xhigh') { saved.noXhigh = { ...(saved.noXhigh || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
     if (thinkHard && r.status === 400) { saved.noEffort = { ...(saved.noEffort || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
     if (r.status === 429 || /free limit|rate.?limit|too many requests|retry after/i.test(msg)) {   // free services allow only so many requests a minute

@@ -828,7 +828,7 @@ const solveWorth = (q) => { q = String(q || ''); return !isSmallTalk(q) && q.len
 const solveText = () => (solo() && turnSolve ? `\n\n=== A SEPARATE SOLUTION (worked out from scratch by another strong model that did not see the draft) ===\n${turnSolve}\n(If a final result differs from the draft's, do not just pick one or follow the majority: work the problem out yourself step by step and keep whichever is right. If they agree, use them as a check.)` : '');
 async function blindSolve(q, good, which = 0) {   // 2.51: which = 1 for a second, separate solver (Astra 2.0)
   const ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text));   // only models that just answered (so they work right now)
-  const from = level().drafts >= 3 ? level().drafts : 2, m = level().topDrafts ? ok[0] : which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // 2.63: hard questions: the strongest model solves it again too   // not one of the models already writing a draft
+  const from = level().drafts >= 3 ? level().drafts : 2, tops = ok.filter((a) => a.top), m = level().topDrafts ? (tops.length >= 2 ? tops[which ? 0 : 1] : ok[0]) : which ? ok[from + 1] || ok[from + 2] : ok[from] || ok[2] || ok[1];   // 2.63: hard questions: the strongest model solves it again too   // not one of the models already writing a draft
   if (which && !m) return null;
   if (!m) return null;
   try {
@@ -900,7 +900,7 @@ async function settlePoints(q, good, pts, msg, myRun) {
 
 // 2.43 Supra: the second-strongest mixer writes its own version quietly, alongside the main one
 async function altMix(q, good, msg, myRun, pts, idx = 1) {   // 2.50: idx 1 = the 2nd draft, 2 = the 3rd (Supra)
-  const L = level(), ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text)), m = L.topDrafts ? ok[0] : ok[idx];   // 2.63: hard questions: every draft by the strongest model
+  const L = level(), ok = mixerOrder(good).filter((a) => isApi(a) && !a.noJudge && good.some((r) => r.ai === a && r.text)), tops = ok.filter((a) => a.top), m = L.topDrafts ? (tops.length >= 2 ? tops[idx % 2] : ok[0]) : ok[idx];   // 2.66: two free-key models: the drafts are split between them   // 2.63: hard questions: every draft by the strongest model
   if (!m) return null;
   const angle = L.topDrafts ? ['', '\n\n(Write your own version independently: re-derive every number and fact yourself, and organise it differently from the obvious first draft.)', '\n\n(Write your own version independently: start from the hardest part of the request and work outwards, checking each step.)', '\n\n(Write your own version independently: first list what could go wrong or be misread in this request, then answer it carefully.)'][Math.min(idx, 3)] : '';
   try {

@@ -132,6 +132,12 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**A second strong free-key model (2.65):**
+- In the sidebar under **With a free key**, the second entry is a strong free model (about 41 on the public intelligence index, against about 32 for the best no-key model). Click **+ key**, sign up on the page it opens (free, with an established account there) and paste the key.
+- Killer only ever uses that service's **free** models, so it can never cost money. The free limit is about 10 requests a minute and 50 a day; when it runs out, Killer goes on with the other models.
+- With its key, it writes the final answer on R, M and T (thinking harder on M and T), unless the first free-key model is also added, which is stronger and goes first.
+- Strong free-key models are now always asked on R, M and T, even when they are slower than the others. V stays instant.
+
 **Killer T 1.3 (2.64):**
 - With the free key, T now asks the strongest model for its deepest thinking (about 54 on the public intelligence index, against 51 at high). If the service refuses that setting, Killer steps down to high once and remembers it, so nothing breaks.
 - T writes all its drafts, solves and first check with the strongest model, so on hard questions it uses about 8 of the key's free requests per answer.

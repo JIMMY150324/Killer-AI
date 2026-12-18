@@ -18,6 +18,7 @@ const PROVIDERS = {
   [_h('cG9sbGluYXRpb25z')]: { name: _h('UG9sbGluYXRpb25z'), base: _h('aHR0cHM6Ly90ZXh0LnBvbGxpbmF0aW9ucy5haQ=='), chat: _h('aHR0cHM6Ly90ZXh0LnBvbGxpbmF0aW9ucy5haS9vcGVuYWk='), noKey: true },
   [_h('Z3JvcQ==')]: { name: _h('R3JvcQ=='), base: _h('aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3Yx'), keyUrl: _h('aHR0cHM6Ly9jb25zb2xlLmdyb3EuY29tL2tleXM='), keep: (id) => !NOT_CHAT.test(id) },
   [_h('Z2VtaW5p')]: { name: _h('R2VtaW5pIEFQSQ=='), base: _h('aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL29wZW5haQ=='), keyUrl: _h('aHR0cHM6Ly9haXN0dWRpby5nb29nbGUuY29tL2FwaWtleQ=='), keep: (id) => new RegExp(_h('Z2VtaW5p'), 'i').test(id) && !NOT_CHAT.test(id) },
+  [_h('b3JjYQ==')]: { name: _h('T3JjYVJvdXRlcg=='), base: _h('aHR0cHM6Ly9hcGkub3JjYXJvdXRlci5haS92MQ=='), keyUrl: _h('aHR0cHM6Ly9vcmNhcm91dGVyLmFpLw=='), keep: (id) => /-free$/i.test(id) },   // 2.65: free models only (never the paid ones)
   [_h('b3BlbnJvdXRlcg==')]: { name: _h('T3BlblJvdXRlcg=='), base: _h('aHR0cHM6Ly9vcGVucm91dGVyLmFpL2FwaS92MQ=='), keyUrl: _h('aHR0cHM6Ly9vcGVucm91dGVyLmFpL2tleXM='), keep: (id) => /:free$/i.test(id) },
   [_h('bWlzdHJhbA==')]: { name: _h('TWlzdHJhbCBBUEk='), base: _h('aHR0cHM6Ly9hcGkubWlzdHJhbC5haS92MQ=='), keyUrl: _h('aHR0cHM6Ly9jb25zb2xlLm1pc3RyYWwuYWkvYXBpLWtleXM='), keep: (id) => !NOT_CHAT.test(id) },
   [_h('Y2VyZWJyYXM=')]: { name: _h('Q2VyZWJyYXM='), base: _h('aHR0cHM6Ly9hcGkuY2VyZWJyYXMuYWkvdjE='), keyUrl: _h('aHR0cHM6Ly9jbG91ZC5jZXJlYnJhcy5haQ=='), keep: (id) => !NOT_CHAT.test(id) },
@@ -38,6 +39,7 @@ const AIS = window.KILLER_AIS || [
   { id: _h('a2lsby1hdXRv'), name: _h('S2lsbyBBdXRv'), kind: 'api', prov: _h('a2lsbw=='), on: false, prefer: [new RegExp(_h('XmtpbG8tYXV0b1wvZnJlZSQ='), 'i')] },
   // Free, but each needs a free API key from the site.
   { id: _h('Z2VtaW5pLWFwaQ=='), name: _h('R2VtaW5pIEFQSQ=='), kind: 'api', prov: _h('Z2VtaW5p'), prefer: [new RegExp(_h('Z2VtaW5pLTQtaHlkcm9nZW4oPyEuKihpbWFnZXx0dHN8bGl2ZXxhdWRpb3xlbWJlZCkp'), 'i'), new RegExp(_h('Z2VtaW5pLTNcLjgtZmxhc2goPyEuKihsaXRlfGxpdmV8aW1hZ2V8dHRzfGF1ZGlvKSk='), 'i'), new RegExp(_h('Z2VtaW5pLipmbGFzaCg/IS4qKGxpdGV8bGl2ZSkp'), 'i'), new RegExp(_h('Z2VtaW5p'), 'i')], top: true },   // 2.62: with a free key, the strongest model Killer can use (index 51 at high thinking)
+  { id: _h('b3JjYS1kcw=='), name: _h('RGVlcFNlZWsgMTIxNA=='), kind: 'api', prov: _h('b3JjYQ=='), prefer: [new RegExp(_h('ZGVlcHNlZWstdjRcLjEtZmxhc2gtMTIxNC1mcmVlJA=='), 'i'), new RegExp(_h('ZGVlcHNlZWsuKi1mcmVlJA=='), 'i'), /-free$/i], top: true },   // 2.65: second free-key model (index 41 at max thinking; 50 a day free)
   { id: _h('Z3JvcQ=='), name: _h('R3JvcQ=='), kind: 'api', prov: _h('Z3JvcQ=='), prefer: [new RegExp(_h('bGxhbWEuKjcwYg=='), 'i'), new RegExp(_h('bGxhbWE='), 'i'), new RegExp(_h('cXdlbg=='), 'i')] },
   { id: _h('b3BlbnJvdXRlcg=='), name: _h('T3BlblJvdXRlcg=='), kind: 'api', prov: _h('b3BlbnJvdXRlcg=='), prefer: [new RegExp(_h('ZGVlcHNlZWsuKjpmcmVlJA=='), 'i'), new RegExp(_h('cXdlbi4qOmZyZWUk'), 'i'), new RegExp(_h('bGxhbWEuKjpmcmVlJA=='), 'i'), /:free$/i] },
   { id: _h('bWlzdHJhbC1hcGk='), name: _h('TWlzdHJhbCBBUEk='), kind: 'api', prov: _h('bWlzdHJhbA=='), prefer: [new RegExp(_h('bWlzdHJhbC0oc21hbGx8bWVkaXVtKS1sYXRlc3Q='), 'i'), new RegExp(_h('bWlzdHJhbA=='), 'i')] },
@@ -47,7 +49,7 @@ for (const a of AIS) { a.kind = a.kind || 'api'; a.on = !!a.on; if (a.prov === _
 const isApi = (ai) => ai.kind === 'api';
 const provOf = (ai) => PROVIDERS[ai.prov] || ai;   // test pages give base/noKey on the AI itself
 const needsKey = (ai) => isApi(ai) && !provOf(ai).noKey;
-const JUDGE_ORDER = [_h('Z2VtaW5pLWFwaQ=='), _h('a2lsby1nbG0='), _h('a2lsby1zdXBlcg=='), _h('a2lsby11bHRyYQ=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];   // 2.62: the free-key model first: much stronger than the no-key ones
+const JUDGE_ORDER = [_h('Z2VtaW5pLWFwaQ=='), _h('b3JjYS1kcw=='), _h('a2lsby1nbG0='), _h('a2lsby1zdXBlcg=='), _h('a2lsby11bHRyYQ=='), _h('ZGVlcHNlZWs='), _h('Y2hhdGdwdA=='), _h('Y2xhdWRl'), _h('Z2VtaW5p'), _h('a2lsby1tdXNl'), _h('cXdlbg=='), _h('a2ltaQ=='), _h('Z3JvcQ=='), _h('Y2VyZWJyYXM='), _h('a2lsby1nZW1tYQ=='), _h('Z2xt'), _h('Z3Jvaw=='), _h('bWlzdHJhbA=='), _h('bWlzdHJhbC1hcGk='), _h('b3BlbnJvdXRlcg=='), _h('a2lsby1hdXRv'), _h('a2lsby1mbGludA=='), _h('a2lsby1saWdodG5pbmc='), _h('Y29waWxvdA=='), 'aistudio', _h('cGVycGxleGl0eQ=='), _h('aHVnZ2luZ2NoYXQ='), _h('ZHVjaw=='), 'lmarena', _h('bWV0YQ=='), _h('cG9sbGluYXRpb25z')];   // 2.62: the free-key model first: much stronger than the no-key ones
 const MAX_PER_ANSWER = 6000;
 // Speed: when to stop waiting for slow AIs (seconds after the 1st / 2nd / 3rd good answer), how many judges
 // (first: two judges race and the first clear vote decides), how long a judge may take, how much of each answer it reads.
@@ -432,7 +434,7 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   const thinkHard = ['high', 'xhigh', 'max'].includes(eff) && ai.prov === _h('a2lsbw==') && !(saved.noEffort || {})[model];
   const depth = eff === 'high' || (saved.noXhigh || {})[model] ? 'high' : 'xhigh';
   // 2.62: the free-key service sets thinking with reasoning_effort; on M and T its strongest model always thinks hard
-  const gEffort = ai.prov === _h('Z2VtaW5p') && !(saved.noEffort || {})[model] ? (quick ? 'low' : ai.top && solo() && level().id === 't' && !(saved.gNoXhigh || {})[model] ? 'xhigh' : ai.top && solo() && ['m', 't'].includes(level().id) ? 'high' : ['high', 'xhigh', 'max'].includes(eff) ? 'high' : eff === 'low' ? 'low' : 'medium') : '';
+  const gEffort = [ _h('Z2VtaW5p'), _h('b3JjYQ==') ].includes(ai.prov) && !(saved.noEffort || {})[model] ? (quick ? 'low' : ai.top && solo() && level().id === 't' && !(saved.gNoXhigh || {})[model] ? 'xhigh' : ai.top && solo() && ['m', 't'].includes(level().id) ? 'high' : ['high', 'xhigh', 'max'].includes(eff) ? 'high' : eff === 'low' ? 'low' : 'medium') : '';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 180000);
   // Cancelled when Killer stops waiting, so a skipped AI doesn't keep the free service busy for the judge.
@@ -456,7 +458,7 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   if (!r.ok) {
     const msg = String((j.error && (j.error.message || j.error)) || j.message || 'HTTP ' + r.status);
     if (noThink && r.status === 400) { saved.noFastJudge[model] = true; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
-    if (gEffort && r.status === 400) { if (gEffort === 'xhigh') saved.gNoXhigh = { ...(saved.gNoXhigh || {}), [model]: true }; else saved.noEffort = { ...(saved.noEffort || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }   // 2.64: thinking setting refused: step down once and remember
+    if (gEffort && r.status === 400 && !/prompt.?cap|free_access|err_free/i.test(msg)) { if (gEffort === 'xhigh') saved.gNoXhigh = { ...(saved.gNoXhigh || {}), [model]: true }; else saved.noEffort = { ...(saved.noEffort || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }   // 2.64: thinking setting refused: step down once and remember
     if (thinkHard && r.status === 400 && depth === 'xhigh') { saved.noXhigh = { ...(saved.noXhigh || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
     if (thinkHard && r.status === 400) { saved.noEffort = { ...(saved.noEffort || {}), [model]: true }; save(); return askAPI(ai, text, history, tries, label, quick, signal); }
     if (r.status === 429 || /free limit|rate.?limit|too many requests|retry after/i.test(msg)) {   // free services allow only so many requests a minute
@@ -1222,7 +1224,8 @@ async function turn(q, opts = {}) {
     // fastest first (measured), resting AIs last
     const quick = (a) => (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100);
     const est = (a) => ((resting[a.id] || 0) > Date.now() ? 1e9 : 0) + (((solo() && raceNow && (saved.ttfw || {})[a.id]) || saved.lat[a.id]) || (9000 + quick(a))) + (a.noJudge ? (solo() && raceNow ? 1e6 : 500) : 0);   // Sonic: tightly limited models only as a last resort
-    team = team.slice().sort((a, b) => est(a) - est(b)).slice(0, maxAsk);
+    const topFirst = (a) => (a.top && !raceNow && !((resting[a.id] || 0) > Date.now()) ? -1e9 : 0);   // 2.65: a strong free-key model is always asked (except on V)
+    team = team.slice().sort((a, b) => est(a) + topFirst(a) - est(b) - topFirst(b)).slice(0, maxAsk);
     for (const a of AIS) if (saved.on[a.id] && !team.includes(a) && saved.lat[a.id]) saved.lat[a.id] = Math.round(saved.lat[a.id] * 0.85);   // give the others another try later
   }
   if (!team.length) { messages.push({ role: 'note', text: solo() ? tx('notAvailable') : 'Tick at least one AI on the left.' }); return renderChat(); }

@@ -160,7 +160,7 @@ ENGINES.t = { ...ENGINES.astra, id: 't', selfCheck: true, topDrafts: true, verif
 const LEVELS = {
   v: { ...ENGINES.sonic, id: 'v', head: '', look: 'sonic', ver: '1.0', name: 'Killer V 1.0', short: 'V', tag: 'Instant', icon: LV_ICONS.sonic, mode: 'auto', effort: 'low', desc: '' },
   r: { ...ENGINES.pro, id: 'r', head: '', look: 'pro', ver: '1.0', name: 'Killer R 1.0', short: 'R', tag: 'Everyday', icon: LV_ICONS.pro, mode: 'auto', effort: 'medium', desc: '' },
-  m: { ...ENGINES.supra, selfCheck: true, mixHigh: true, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
+  m: { ...ENGINES.supra, selfCheck: true, mixHigh: true, deepMix: true, id: 'm', head: '', look: 'supra', ver: '1.0', name: 'Killer M 1.0', short: 'M', tag: 'Strong + fast', icon: LV_ICONS.supra, mode: 'auto', effort: 'medium', desc: '' },
   t: { ...ENGINES.t, id: 't', head: '', look: 'astra', ver: '1.3', name: 'Killer T 1.3', short: 'T', tag: 'Strongest', icon: LV_ICONS.astra, mode: 'auto', effort: 'high', desc: '' },
 };
 const baseLevel = () => LEVELS[saved.level] || LEVELS.r;
@@ -429,7 +429,9 @@ async function askAPI(ai, text, history, tries = 0, label = 'thinking…', quick
   if (!model) throw new Error('could not get the model list');
   if (modelResting(model)) { const r2 = await switchModel('limit reached'); if (r2 !== null) return r2; }
   // Judging only needs a letter: ask for no long thinking (much faster), unless this model refused that before.
-  const eff = quick ? 'low' : ai._effort || curEffort();
+  // 2.67: the strongest no-key model is measured at its deepest thinking (32) but scores far lower at low thinking (23): let it think harder on R, M and T
+  const topBoost = !quick && !ai._effort && ai.id === _h('a2lsby1nbG0=') && solo() && !level().race && !(level().easy) ? ({ r: 'high', m: 'high', t: 'xhigh' })[level().id] : '';
+  const eff = quick ? 'low' : ai._effort || topBoost || curEffort();
   const noThink = eff === 'low' && ai.prov === _h('a2lsbw==') && !saved.noFastJudge[model];
   const thinkHard = ['high', 'xhigh', 'max'].includes(eff) && ai.prov === _h('a2lsbw==') && !(saved.noEffort || {})[model];
   const depth = eff === 'high' || (saved.noXhigh || {})[model] ? 'high' : 'xhigh';
@@ -548,7 +550,8 @@ function headPause(q) {
   const r = headRate();
   return r >= 0.6 ? 300 : r >= 0.35 ? 600 : 1000;   // 2.1: was 0.45 / 0.8 / 1.3 s; still learns how you type
 }
-const headEst = (a) => ((saved.ttfw || {})[a.id] || saved.lat[a.id] || 9000 + (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100));
+const strongFree = (a) => a && a.id === _h('a2lsby1nbG0=') && !((resting[a.id] || 0) > Date.now());   // 2.67: V answers with the strongest no-key model (about 23 without long thinking, against 6-14 for the fastest ones)
+const headEst = (a) => (strongFree(a) ? -1 : 0) + ((saved.ttfw || {})[a.id] || saved.lat[a.id] || 9000 + (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100));
 function dropHead() { clearTimeout(headTimer); if (head) { head.cancel.abort(); head = null; } }
 function headStartSoon() {
   clearTimeout(headTimer);
@@ -1223,7 +1226,7 @@ async function turn(q, opts = {}) {
   if (maxAsk && (team.length > maxAsk || (solo() && raceNow))) {
     // fastest first (measured), resting AIs last
     const quick = (a) => (FAST_JUDGES.includes(a.id) ? FAST_JUDGES.indexOf(a.id) * 10 : 100);
-    const est = (a) => ((resting[a.id] || 0) > Date.now() ? 1e9 : 0) + (((solo() && raceNow && (saved.ttfw || {})[a.id]) || saved.lat[a.id]) || (9000 + quick(a))) + (a.noJudge ? (solo() && raceNow ? 1e6 : 500) : 0);   // Sonic: tightly limited models only as a last resort
+    const est = (a) => (solo() && raceNow && strongFree(a) ? -1e8 : 0) + ((resting[a.id] || 0) > Date.now() ? 1e9 : 0) + (((solo() && raceNow && (saved.ttfw || {})[a.id]) || saved.lat[a.id]) || (9000 + quick(a))) + (a.noJudge ? (solo() && raceNow ? 1e6 : 500) : 0);   // Sonic: tightly limited models only as a last resort
     const topFirst = (a) => (a.top && !raceNow && !((resting[a.id] || 0) > Date.now()) ? -1e9 : 0);   // 2.65: a strong free-key model is always asked (except on V)
     team = team.slice().sort((a, b) => est(a) + topFirst(a) - est(b) - topFirst(b)).slice(0, maxAsk);
     for (const a of AIS) if (saved.on[a.id] && !team.includes(a) && saved.lat[a.id]) saved.lat[a.id] = Math.round(saved.lat[a.id] * 0.85);   // give the others another try later
@@ -1310,7 +1313,7 @@ async function turn(q, opts = {}) {
         if (core.every((id) => doneAt[id]) && now - Math.max(goodAt[need - 1], ...core.map((id) => doneAt[id])) > L.grace * 1000 * effScale()) { msg.cutWait = launched.length - results.length; break; }
       }
     } else if (sp.race) {   // Sonic: stop when the leader finishes, or 1.5 s after another model finished while the leader is still typing
-      const hedgeAfter = Math.min(1500, Math.max(sp.hedge.after, 1.6 * (((saved.ttfw || {})[(launched[0] || {}).id]) || 0)));   // 2.0: a model that usually starts in 0.8 s gets 1.3 s before a backup is asked
+      const hedgeAfter = strongFree(launched[0]) ? 2600 : Math.min(1500, Math.max(sp.hedge.after, 1.6 * (((saved.ttfw || {})[(launched[0] || {}).id]) || 0)));   // 2.0: a model that usually starts in 0.8 s gets 1.3 s before a backup is asked
       if (sp.hedge && queue.length && !lead && !goodAt.length && now - lastLaunch > hedgeAfter) launch(sp.hedge.more);   // no word yet: ask 2 more
       if (goodAt[0] && (!lead || results.some((r) => r.ok && r.ai === lead) || now - goodAt[0] > 1500)) break;
     } else if ((goodAt[2] && now - goodAt[2] > sp.after3 * x) || (goodAt[1] && now - goodAt[1] > sp.after2 * x)

@@ -132,6 +132,11 @@ count but Killer can't see them. If the service refuses before 200, the meter sh
 Once the limit is reached, Killer stops sending requests that would only be refused (all free models share the
 limit) and answers with its backup model; it checks now and then whether the limit is back.
 
+**Every level better without a key (2.67):**
+- **V** now answers with the strongest no-key model (without long thinking) instead of simply the fastest one, which is several times weaker. A fast model is asked as a backup only if the strong one has not started writing within about 2.5 seconds, so V stays near-instant.
+- **R** lets the strongest no-key model think hard (it scores far higher at deep thinking than at low thinking). **M** lets it think hard and write the final answer at its deepest thinking. **T** uses its deepest thinking everywhere.
+- Easy questions on R, M and T still get normal thinking, so they stay quick.
+
 **Both free-key models work together (2.66):**
 - With both free keys added, T (and M on hard questions) splits the work between the two strong models: on T each writes two drafts and solves the maths once, the strongest checks the answer first and the other checks it again.
 - Two different strong models catch more mistakes than one, and the first key's free daily limit lasts longer (about 5 of its requests per hard T answer instead of 8).
